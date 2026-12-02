@@ -90,7 +90,10 @@ def pick_device() -> tuple[str, torch.dtype]:
     if torch.cuda.is_available():
         return (
             "cuda",
-            torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+            # T4 reports bf16 support but only emulates it.
+            torch.bfloat16
+            if torch.cuda.get_device_capability()[0] >= 8
+            else torch.float16,
         )
     if torch.backends.mps.is_available():
         return "mps", torch.bfloat16

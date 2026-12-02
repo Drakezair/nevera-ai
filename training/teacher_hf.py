@@ -37,10 +37,27 @@ from publish_hf import ATTRIBUTION_FIELDS, render_dataset_card
 from targets import build_target
 
 FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
+# Without Ollama's grammar the model sometimes translates the schema keys.
+SPANISH_KEYS = {
+    "ingredientes": "ingredients",
+    "nombre": "name",
+    "cantidad": "quantity",
+    "confianza": "confidence",
+}
+
+
+def english_keys(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {SPANISH_KEYS.get(k, k): english_keys(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [english_keys(v) for v in value]
+    return value
 
 
 def parse(text: str) -> list[dict[str, Any]]:
-    data = VisionLLM.model_validate_json(FENCE.sub("", text.strip()))
+    data = VisionLLM.model_validate(
+        english_keys(json.loads(FENCE.sub("", text.strip())))
+    )
     raw = [
         Ingredient(name=i.name, quantity=i.quantity, confidence=i.confidence)
         for i in data.ingredients
@@ -61,10 +78,15 @@ def load_cache(
             )
         except EntryNotFoundError:
             return {}
-    return {
-        row["file"]: row
-        for row in map(json.loads, local.read_text(encoding="utf-8").splitlines())
-    }
+    cache = {}
+    for row in map(json.loads, local.read_text(encoding="utf-8").splitlines()):
+        if "error" in row:
+            try:
+                row = {"file": row["file"], "ingredients": parse(row["raw"])}
+            except (ValueError, ValidationError):
+                pass
+        cache[row["file"]] = row
+    return cache
 
 
 def main() -> None:
@@ -128,7 +150,12 @@ def main() -> None:
         return jpegs[file]
 
     if todo:
-        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        # T4 reports bf16 support but only emulates it, which is several times slower.
+        dtype = (
+            torch.bfloat16
+            if torch.cuda.get_device_capability()[0] >= 8
+            else torch.float16
+        )
         processor = AutoProcessor.from_pretrained(args.model)
         processor.tokenizer.padding_side = "left"
         model = (
@@ -170,7 +197,7 @@ def main() -> None:
                 for file, text in zip(batch, texts, strict=True):
                     try:
                         row = {"file": file, "ingredients": parse(text)}
-                    except ValidationError as e:
+                    except (ValueError, ValidationError) as e:
                         row = {
                             "file": file,
                             "error": str(e).splitlines()[0],
