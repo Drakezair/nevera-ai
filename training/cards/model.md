@@ -24,7 +24,7 @@ names. It powers the vision step of [Nevera AI](https://neveraai.ownlab.cloud)
 | | |
 |---|---|
 | Code | <https://github.com/Drakezair/nevera-ai> |
-| Training notebook | [Open in Colab](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/colab.ipynb) |
+| Training notebook | [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/Drakezair/nevera-ai/blob/main/training/finetune.ipynb) · [Open in Colab](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/finetune.ipynb) |
 | Dataset | [{{dataset}}](https://huggingface.co/datasets/{{dataset}}) |
 | GGUF for Ollama | [{{gguf}}](https://huggingface.co/{{gguf}}) |
 

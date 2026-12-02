@@ -77,7 +77,7 @@ def render_dataset_card(repo: str) -> None:
         "teacher": stats["teacher"] if stats else "Qwen/Qwen3-VL-4B-Instruct",
         "stats": json.dumps(stats, indent=2)
         if stats
-        else "Pending: produced by the Colab notebook.",
+        else "Pending: produced by the fine-tuning notebook.",
     }
     for k, v in values.items():
         text = text.replace("{{" + k + "}}", str(v))

@@ -1,4 +1,4 @@
-"""LoRA fine-tuning of Qwen3-VL on CUDA (Colab) or Apple Silicon (MPS).
+"""LoRA fine-tuning of Qwen3-VL on CUDA (Kaggle, Colab) or Apple Silicon (MPS).
 
 Prompts match production exactly; the target is compact VisionLLM JSON. Only the
 language model is adapted and the loss covers the assistant tokens only.

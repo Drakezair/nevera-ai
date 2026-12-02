@@ -139,7 +139,8 @@ are not scored.
 LoRA fine-tuning of the vision model, aimed at recall: the base model is precise
 but misses about a third of the verified ingredients.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/colab.ipynb)
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/Drakezair/nevera-ai/blob/main/training/finetune.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/finetune.ipynb)
 · Dataset: [luisandrademe/nevera-ingredients](https://huggingface.co/datasets/luisandrademe/nevera-ingredients)
 · Adapter: [luisandrademe/nevera-vision-4b-lora](https://huggingface.co/luisandrademe/nevera-vision-4b-lora)
 · GGUF: [luisandrademe/nevera-vision-4b-GGUF](https://huggingface.co/luisandrademe/nevera-vision-4b-GGUF)
@@ -147,12 +148,12 @@ but misses about a third of the verified ingredients.
 | Step | Where | How |
 |---|---|---|
 | 1. Download a CC BY subset of Open Images: eval set (validation split) and training pool (test split), publish both | Any machine | `make data hf-dataset` |
-| 2. Teacher pass: the base model labels 700 pool photos; answers are corrected with verified labels (below) | Colab T4 | [`training/colab.ipynb`](training/colab.ipynb) |
-| 3. LoRA training (r=16, language model only, loss on the answer tokens) | Colab T4 | same notebook |
-| 4. Merge, convert to GGUF (Q4_K_M text + f16 vision projector), publish | Colab | same notebook |
+| 2. Teacher pass: the base model labels 700 pool photos; answers are corrected with verified labels (below) | Kaggle or Colab GPU | [`training/finetune.ipynb`](training/finetune.ipynb) |
+| 3. LoRA training (r=16, language model only, loss on the answer tokens) | Kaggle or Colab GPU | same notebook |
+| 4. Merge, convert to GGUF (Q4_K_M text + f16 vision projector), publish | Kaggle or Colab | same notebook |
 | 5. Pull the GGUF into Ollama and score it on the same 85 photos | Mac | `make pull-model eval-ft hf-cards` |
 
-Each Colab stage saves to the Hub (teacher answers every 50 photos, then the `sft`
+Each notebook stage saves to the Hub (teacher answers every 50 photos, then the `sft`
 config, the adapter, the GGUF), so a dropped session resumes where it stopped. The
 Mac that serves the app only spends GPU time on the final eval.
 

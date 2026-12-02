@@ -5,7 +5,7 @@ and fine-tune the vision model behind [Nevera AI](https://neveraai.ownlab.cloud)
 (photo of your fridge → ingredients → recipes). Ingredient names are Spanish.
 
 Code: <https://github.com/Drakezair/nevera-ai> ·
-Notebook: [Open in Colab](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/colab.ipynb) ·
+Notebook: [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/Drakezair/nevera-ai/blob/main/training/finetune.ipynb) · [Open in Colab](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/finetune.ipynb) ·
 Model: [luisandrademe/nevera-vision-4b-lora](https://huggingface.co/luisandrademe/nevera-vision-4b-lora)
 
 ## Configs
@@ -47,7 +47,7 @@ Every config carries attribution columns: `title`, `author`, `author_url`, `sour
 
 ## How the training targets were built
 
-Self-distillation with label correction, run in the Colab notebook. The base model
+Self-distillation with label correction, run in the fine-tuning notebook. The base model
 ({{teacher}}) labeled each selected `pool` photo with the production prompt, image
 size and post-processing (name normalization, deduplication), using greedy decoding
 with `repetition_penalty` 1.1 as in production. Its answer was then corrected only
