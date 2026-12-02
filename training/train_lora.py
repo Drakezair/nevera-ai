@@ -24,7 +24,7 @@ from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
-from app.services.prompts import VISION_SYSTEM, VISION_USER  # noqa: E402
+from app.services.prompts import VISION_SYSTEM, VISION_USER
 
 SFT = ROOT / "training" / "data" / "sft"
 
@@ -78,9 +78,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument(
-        "--model", required=True, help="Base model HF weights folder"
-    )
+    ap.add_argument("--model", required=True, help="Base model HF weights folder")
     ap.add_argument("--out", type=Path, default=ROOT / "training" / "runs" / "lora")
     ap.add_argument("--epochs", type=float, default=2.0)
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -93,9 +91,7 @@ def main() -> None:
         default=768 * 768,
         help="Max image pixels",
     )
-    ap.add_argument(
-        "--max-steps", type=int, default=0, help="Stop early (smoke test)"
-    )
+    ap.add_argument("--max-steps", type=int, default=0, help="Stop early (smoke test)")
     ap.add_argument(
         "--eval-every", type=int, default=25, help="Optimizer steps between evals"
     )

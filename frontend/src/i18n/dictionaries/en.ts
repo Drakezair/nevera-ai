@@ -410,6 +410,22 @@ const en: Dictionary = {
     cols: { model: "Model", photos: "Photos", precision: "Precision", recall: "Recall", f1: "F1", photo: "Photo", fp: "Extra (FP)", fn: "Missed (FN)" },
     detailTitle: "Per-photo detail",
     error: "error",
+    datasetsLabel: "Dataset",
+    datasets: {
+      openimages: {
+        name: "Real photos · Open Images",
+        body: "Real kitchen and food photos from the Open Images V7 validation split (images CC BY 2.0, annotations CC BY 4.0 by Google). Only human-verified classes are scored; anything the model names outside the vocabulary neither adds nor subtracts.",
+      },
+      synthetic: {
+        name: "Synthetic",
+        body: "Code-generated illustrations used to validate the pipeline. Easier than a real photo.",
+      },
+      photos: { name: "Own photos", body: "Photos taken for this project." },
+    },
+    scored: "{n} of {total}",
+    failedNote: "{n} photos without a valid answer (invalid JSON after the retry) are excluded from the metrics.",
+    oovNote: "On average {oov} ingredients per photo fell outside the {vocab}-class vocabulary and are not scored.",
+    sourceLink: "License and attribution",
   },
   notFound: {
     eyebrow: "Error 404",

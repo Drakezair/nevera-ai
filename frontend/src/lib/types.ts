@@ -101,10 +101,14 @@ export interface EvalRun {
   vision_model: string;
   text_model: string;
   synthetic?: boolean;
+  dataset?: string;
   image_max_side?: number;
   vision?: {
     dataset: string;
     images: number;
+    errors?: number;
+    vocabulary_size?: number;
+    oov_per_image?: number;
     precision: number;
     recall: number;
     f1: number;

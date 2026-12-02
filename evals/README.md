@@ -1,48 +1,66 @@
 # Evals
 
-Miden lo que corre en producción: `run_eval.py` importa el código del backend
-(preprocesado de imagen, pipeline, normalización y validación).
+`run_eval.py` imports the backend code (image preprocessing, pipeline,
+normalization, validation), so it measures exactly what runs in production.
 
-## Qué se mide
+## Metrics
 
-**Visión** (por foto y global, emparejamiento 1-a-1 con nombres normalizados:
-acentos, plurales, alias como `jitomate → tomate`, subconjunto de palabras):
-precisión, recall, F1 (micro y macro), latencia p50/p95 y tokens/s.
+**Vision**, per image and overall, with one-to-one matching on normalized names
+(accents, plurals, aliases such as `jitomate → tomate`, word subsets): precision,
+recall, F1 (micro and macro), p50/p95 latency and tokens/s.
 
-**Recetas** (casos en `dataset/recipe_cases.json`):
-- % de recetas cuyo `missing` es consistente con la lista del usuario, **antes y
-  después** de la validación determinista (lo que aporta ese paso).
-- % que respeta tiempo máximo y dieta, antes y después.
+**Recipes**, on the cases in `dataset/recipe_cases.json`:
+- share of recipes whose `missing` list is consistent with the user's ingredients,
+  before and after deterministic validation;
+- share that respects max time and diet, before and after.
 
-## Uso
+## Datasets
+
+| Dataset | Source | Used for |
+|---|---|---|
+| `openimages` | Open Images V7 validation split, real photos | Main benchmark |
+| `synthetic` | Pillow illustrations (`make_synthetic.py`) | Pipeline smoke test |
+| `photos` | Your own photos (git-ignored) | Optional |
+
+### Open Images
+
+Built by `training/prepare_openimages.py` (`make data`). Only CC BY 2.0 images are
+kept; annotations are CC BY 4.0 by Google. Per-image attribution is written to
+`dataset/openimages/ATTRIBUTION.csv`. The images are git-ignored and downloaded
+on demand.
+
+Scoring follows the Open Images challenge protocol:
+- `expected`: vocabulary classes verified present by humans;
+- `ignore`: classes never verified for that image, not scored either way;
+- predictions outside the 34-class vocabulary are not scored (reported as
+  `oov_per_image`);
+- pairs annotators label interchangeably (`naranja|pomelo`, `pepino|calabacín`,
+  `calabaza|melón`) count as one alternative.
+
+Images whose answer is still invalid JSON after the retry are counted in
+`errors` and excluded from the metrics.
+
+## Usage
 
 ```bash
-make eval                               # modelos por defecto, Ollama en localhost
-make eval MODEL=qwen3-vl:2b-instruct    # comparar otro modelo/cuantización
-make eval-mock                          # sin Ollama (prueba el pipeline)
+make eval                               # default models, Ollama on localhost
+make eval MODEL=qwen3-vl:2b-instruct    # another model or quantization
+make eval-real                          # Open Images, vision only
+make eval-mock                          # no Ollama
 backend/.venv/bin/python evals/run_eval.py --help
-backend/.venv/bin/python evals/run_eval.py --table   # tabla Markdown de lo guardado
+backend/.venv/bin/python evals/run_eval.py --table
 ```
 
-Cada run guarda `results/<modelo>-<fecha>.json`. La API sirve los más recientes en
-`GET /api/evals` y la web los muestra en `/evals`.
+Each run writes `results/<model>-<date>.json`. The API serves them at
+`GET /api/evals` and the site shows them on `/evals`, grouped by dataset.
 
-## Tus fotos
+## Your own photos
 
-1. Copia tus fotos a `dataset/photos/` (no se suben a git: ver `.gitignore`).
-2. Edita `dataset/photos/labels.json` con lo que **realmente se ve** en cada una:
+1. Copy photos into `dataset/photos/`.
+2. List what is actually visible in `dataset/photos/labels.json`:
    ```json
-   { "nevera-lunes.jpg": ["huevo", "leche", "tomate", "queso"] }
+   { "fridge-monday.jpg": ["huevo", "leche", "tomate", "queso"] }
    ```
-   Singular, minúsculas, en español. Borra la clave `_instrucciones` y el ejemplo.
-3. `make eval` usa `dataset/photos` automáticamente en cuanto exista alguna foto
-   listada. También: `--dataset evals/dataset/photos`.
-
-Con 15–30 fotos variadas (luz, ángulos, neveras llenas y vacías) los números ya
-dicen algo útil.
-
-## Dataset sintético
-
-`dataset/synthetic/` son ilustraciones simples dibujadas con Pillow
-(`make_synthetic.py`), sin imágenes con copyright. Sirven para probar el pipeline
-de punta a punta, **no** para medir calidad real: son más fáciles que una foto.
+   Singular, lowercase, Spanish names. Remove the `_instrucciones` key and the example.
+3. Run `make eval`; it picks up `dataset/photos` once it lists a photo, or pass
+   `--dataset evals/dataset/photos`.

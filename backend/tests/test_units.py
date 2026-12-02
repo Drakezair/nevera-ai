@@ -104,6 +104,7 @@ async def test_ollama_payload_and_metrics() -> None:
     assert isinstance(seen["format"], dict) and "properties" in seen["format"]  # JSON Schema
     assert seen["keep_alive"] == "30m"
     assert seen["messages"][1]["images"]  # type: ignore[index]
+    assert seen["options"] == {"temperature": 0.1, "num_predict": 1024, "repeat_penalty": 1.1}
     assert res.data.ingredients[0].name == "huevo"
     assert res.metrics.tokens_per_second == 50.0
     await c.aclose()

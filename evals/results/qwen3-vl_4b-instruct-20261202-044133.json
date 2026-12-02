@@ -1,0 +1,1942 @@
+{
+  "date": "2026-12-02T04:41:33+00:00",
+  "mode": "ollama",
+  "vision_model": "qwen3-vl:4b-instruct",
+  "text_model": "qwen2.5:3b",
+  "image_max_side": 768,
+  "synthetic": false,
+  "dataset": "openimages",
+  "vision": {
+    "dataset": "evals/dataset/openimages",
+    "images": 85,
+    "errors": 0,
+    "precision": 0.958,
+    "recall": 0.653,
+    "f1": 0.777,
+    "macro_f1": 0.722,
+    "latency_ms": {
+      "p50": 8720.4,
+      "p95": 12209.3
+    },
+    "tokens_per_second": 33.0,
+    "vocabulary_size": 34,
+    "oov_per_image": 1.09,
+    "per_image": [
+      {
+        "image": "02e49ce7212f9176.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 20394,
+        "predicted": [
+          "pan",
+          "tomate",
+          "lechuga",
+          "queso",
+          "carne",
+          "ketchup"
+        ],
+        "expected": [
+          "pan",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "lechuga",
+          "carne",
+          "ketchup",
+          "tomate"
+        ]
+      },
+      {
+        "image": "0d6db81d71062441.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 6290,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "naranja|pomelo"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "1166b9acbbb80436.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9060,
+        "predicted": [
+          "tomate",
+          "calabacín",
+          "pimiento"
+        ],
+        "expected": [
+          "calabacín|pepino",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "pimiento"
+        ]
+      },
+      {
+        "image": "138171babca75da4.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8195,
+        "predicted": [
+          "pan",
+          "queso",
+          "carne"
+        ],
+        "expected": [
+          "pan",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "carne"
+        ]
+      },
+      {
+        "image": "19bcf0cb834a7c54.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7351,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "pomelo|naranja"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "1d1db55fb0734606.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9051,
+        "predicted": [
+          "melón",
+          "piña",
+          "aguacate"
+        ],
+        "expected": [
+          "melón|calabaza",
+          "piña"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "aguacate"
+        ]
+      },
+      {
+        "image": "1ec9c56575adf1c5.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8054,
+        "predicted": [
+          "naranja",
+          "pan"
+        ],
+        "expected": [
+          "naranja|pomelo",
+          "pan"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "214f355fcd5f4a91.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9369,
+        "predicted": [
+          "pimiento verde",
+          "tomate",
+          "cucumbers"
+        ],
+        "expected": [
+          "pimiento",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "cucumbers"
+        ]
+      },
+      {
+        "image": "2601272daf82eec5.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 8411,
+        "predicted": [
+          "calabacín",
+          "zanahoria",
+          "perejil"
+        ],
+        "expected": [
+          "rábano",
+          "zanahoria"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "rábano"
+        ],
+        "not_scored": [
+          "perejil",
+          "calabacín"
+        ]
+      },
+      {
+        "image": "2a64768abd5a9c65.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8122,
+        "predicted": [
+          "tomate",
+          "brócoli"
+        ],
+        "expected": [
+          "brócoli",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "34b89b7c253bc909.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8852,
+        "predicted": [
+          "tomate",
+          "queso",
+          "basilico"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "basilico"
+        ]
+      },
+      {
+        "image": "3675c866682c18f6.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9693,
+        "predicted": [
+          "tomate",
+          "cucumbers",
+          "cebolla roja",
+          "ajo"
+        ],
+        "expected": [
+          "pepino|calabacín",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pepino|calabacín"
+        ],
+        "not_scored": [
+          "cucumbers",
+          "cebolla roja",
+          "ajo"
+        ]
+      },
+      {
+        "image": "3a2c1c3b54948074.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8310,
+        "predicted": [
+          "huevo",
+          "queso"
+        ],
+        "expected": [
+          "huevo",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "3a83435423f6acfa.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 6295,
+        "predicted": [],
+        "expected": [
+          "champiñón",
+          "melón|calabaza"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "champiñón",
+          "melón|calabaza"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "3b3a23644d0ba4b1.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 7613,
+        "predicted": [
+          "granado"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "not_scored": [
+          "granado"
+        ]
+      },
+      {
+        "image": "3da025c7f8fd4113.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 13260,
+        "predicted": [
+          "hamburguesa",
+          "pan de hamburguesa",
+          "lechuga",
+          "huevo frito",
+          "queso",
+          "tomate",
+          "cebolla",
+          "papa frita"
+        ],
+        "expected": [
+          "pan",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "hamburguesa",
+          "lechuga",
+          "cebolla",
+          "huevo frito",
+          "tomate",
+          "papa frita"
+        ]
+      },
+      {
+        "image": "40fbc3abe221f821.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9593,
+        "predicted": [
+          "pan",
+          "tomate",
+          "cucumber",
+          "cebolla",
+          "lechuga"
+        ],
+        "expected": [
+          "pan",
+          "pepino|calabacín"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pepino|calabacín"
+        ],
+        "not_scored": [
+          "cucumber",
+          "cebolla",
+          "lechuga",
+          "tomate"
+        ]
+      },
+      {
+        "image": "4163d30eba358af1.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7267,
+        "predicted": [
+          "naranja"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "416fbffd3f0c8726.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 8135,
+        "predicted": [
+          "coliflor",
+          "lechuga"
+        ],
+        "expected": [
+          "brócoli",
+          "repollo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "brócoli",
+          "repollo"
+        ],
+        "not_scored": [
+          "coliflor",
+          "lechuga"
+        ]
+      },
+      {
+        "image": "41e2356b97f775c4.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8786,
+        "predicted": [
+          "manzana",
+          "pera"
+        ],
+        "expected": [
+          "manzana",
+          "pera"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "45c4d088c7bee1c8.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 11594,
+        "predicted": [
+          "zanahoria",
+          "tomate",
+          "cucumárra",
+          "cebolla",
+          "lechuga",
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "cucumárra",
+          "cebolla",
+          "lechuga",
+          "zanahoria"
+        ]
+      },
+      {
+        "image": "5384a150e18efbb5.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 6455,
+        "predicted": [
+          "naranja"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "53b4f49b09747d35.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8399,
+        "predicted": [
+          "naranja",
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "55258476d7f5ac80.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7108,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "pomelo|naranja"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "5b78c9ffb1961209.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7178,
+        "predicted": [
+          "manzana"
+        ],
+        "expected": [
+          "durazno",
+          "manzana"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "durazno"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "5d89f7273f94eb32.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 6422,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "naranja|pomelo"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "6ab02586d473f610.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8703,
+        "predicted": [
+          "tomate",
+          "queso mozzarella",
+          "cebolla"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "cebolla"
+        ]
+      },
+      {
+        "image": "6bc56f8366132974.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 7775,
+        "predicted": [
+          "piña",
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "piña"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "7000732d55384f88.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 9731,
+        "predicted": [
+          "pomegranate",
+          "grapefruit",
+          "orange",
+          "lemon"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "not_scored": [
+          "pomegranate",
+          "grapefruit",
+          "orange",
+          "lemon"
+        ]
+      },
+      {
+        "image": "77e4b6c07d8d0582.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9887,
+        "predicted": [
+          "pan",
+          "carne asada",
+          "pimiento picante",
+          "ensalada de col",
+          "salsa de tomate"
+        ],
+        "expected": [
+          "pan",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "queso"
+        ],
+        "not_scored": [
+          "carne asada",
+          "ensalada de col",
+          "pimiento picante",
+          "salsa de tomate"
+        ]
+      },
+      {
+        "image": "7b5b28ed2fad808b.jpg",
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.667,
+        "latency_ms": 19803,
+        "predicted": [
+          "piña",
+          "zanahoria",
+          "cebolla roja",
+          "pimiento rojo",
+          "aguacate",
+          "tomate",
+          "cucumbers",
+          "papa",
+          "cebolla",
+          "chile verde",
+          "pimiento amarillo",
+          "pimiento verde"
+        ],
+        "expected": [
+          "pimiento",
+          "tomate"
+        ],
+        "false_positives": [
+          "pimiento amarillo",
+          "pimiento verde"
+        ],
+        "false_negatives": [],
+        "not_scored": [
+          "cebolla roja",
+          "aguacate",
+          "cucumbers",
+          "cebolla",
+          "chile verde",
+          "piña",
+          "zanahoria",
+          "papa"
+        ]
+      },
+      {
+        "image": "8087e2ef3f19aaf6.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 6536,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "pomelo|naranja"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "828da354cdfb382f.jpg",
+        "precision": 1.0,
+        "recall": 0.667,
+        "f1": 0.8,
+        "latency_ms": 8371,
+        "predicted": [
+          "huevo",
+          "pan tostado"
+        ],
+        "expected": [
+          "huevo",
+          "pan",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "queso"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "841625bf625c8286.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9229,
+        "predicted": [
+          "huevo",
+          "tomate",
+          "lechuga",
+          "salsa"
+        ],
+        "expected": [
+          "huevo",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "lechuga",
+          "salsa"
+        ]
+      },
+      {
+        "image": "86826bbd93cbe0df.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 8056,
+        "predicted": [
+          "aguacate",
+          "agua"
+        ],
+        "expected": [
+          "queso",
+          "sandía"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "queso",
+          "sandía"
+        ],
+        "not_scored": [
+          "aguacate",
+          "agua"
+        ]
+      },
+      {
+        "image": "86d9831d371c89c3.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9919,
+        "predicted": [
+          "tomate",
+          "pimiento rojo",
+          "cebolla"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "queso"
+        ],
+        "not_scored": [
+          "cebolla",
+          "pimiento rojo"
+        ]
+      },
+      {
+        "image": "89f81119b54c2448.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 12066,
+        "predicted": [
+          "ensalada",
+          "naranja",
+          "sushi",
+          "tofu frito",
+          "verdura encebollada",
+          "carrot"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón"
+        ],
+        "not_scored": [
+          "ensalada",
+          "sushi",
+          "tofu frito",
+          "verdura encebollada",
+          "carrot"
+        ]
+      },
+      {
+        "image": "8ce6d8afb2779d20.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 6287,
+        "predicted": [
+          "manzana"
+        ],
+        "expected": [
+          "durazno",
+          "manzana"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "durazno"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "934b316736a84748.jpg",
+        "precision": 1.0,
+        "recall": 0.667,
+        "f1": 0.8,
+        "latency_ms": 10137,
+        "predicted": [
+          "tomate",
+          "lechuga",
+          "queso",
+          "jamón",
+          "salchicha"
+        ],
+        "expected": [
+          "pan",
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pan"
+        ],
+        "not_scored": [
+          "lechuga",
+          "jamón",
+          "salchicha"
+        ]
+      },
+      {
+        "image": "93a65ad209801d34.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 6808,
+        "predicted": [
+          "manzana"
+        ],
+        "expected": [
+          "durazno",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "durazno",
+          "naranja|pomelo"
+        ],
+        "not_scored": [
+          "manzana"
+        ]
+      },
+      {
+        "image": "9487ec9df81b2e0d.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8720,
+        "predicted": [
+          "camarón",
+          "tomate",
+          "calabacín"
+        ],
+        "expected": [
+          "camarón",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "calabacín"
+        ]
+      },
+      {
+        "image": "9c24df5eddbac91d.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 10189,
+        "predicted": [
+          "coliflor",
+          "zanahoria",
+          "cebolla morada",
+          "col de bruxelas"
+        ],
+        "expected": [
+          "brócoli",
+          "repollo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "brócoli",
+          "repollo"
+        ],
+        "not_scored": [
+          "coliflor",
+          "cebolla morada",
+          "col de bruxelas",
+          "zanahoria"
+        ]
+      },
+      {
+        "image": "9d00f2d303c4ec5d.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9344,
+        "predicted": [
+          "naranja",
+          "limón",
+          "granada"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "granada"
+        ]
+      },
+      {
+        "image": "9fd1c62cacd5adb8.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8798,
+        "predicted": [
+          "tomate",
+          "queso",
+          "perejil"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "perejil"
+        ]
+      },
+      {
+        "image": "a0c7bb3a01ecc4b9.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7334,
+        "predicted": [
+          "naranja"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "a4c194cdb5168404.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9190,
+        "predicted": [
+          "tomate",
+          "queso",
+          "albahaca"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "albahaca"
+        ]
+      },
+      {
+        "image": "a7764d775577ad20.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 10793,
+        "predicted": [
+          "tomate",
+          "uva verde",
+          "zanahoria",
+          "cebolla",
+          "pimiento rojo"
+        ],
+        "expected": [
+          "tomate",
+          "uva"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "cebolla",
+          "zanahoria",
+          "pimiento rojo"
+        ]
+      },
+      {
+        "image": "a9eaae4555ad0a96.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7175,
+        "predicted": [
+          "naranja"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "aa41598448363fd5.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7289,
+        "predicted": [
+          "naranja"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "limón"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "ac4836e92d94b93f.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8932,
+        "predicted": [
+          "plátano",
+          "manzana",
+          "tomate"
+        ],
+        "expected": [
+          "manzana",
+          "plátano"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "tomate"
+        ]
+      },
+      {
+        "image": "b0cb42035e02323c.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8923,
+        "predicted": [
+          "tomate",
+          "lechuga",
+          "queso"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "lechuga"
+        ]
+      },
+      {
+        "image": "b1c485d8b49064b8.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7298,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "pomelo|naranja"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "b80865dd38136fe3.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 10792,
+        "predicted": [
+          "salmon",
+          "lechuga",
+          "limón",
+          "arroz",
+          "wasabi"
+        ],
+        "expected": [
+          "limón",
+          "pomelo|naranja"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja"
+        ],
+        "not_scored": [
+          "salmon",
+          "lechuga",
+          "arroz",
+          "wasabi"
+        ]
+      },
+      {
+        "image": "baed270155f40552.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 7157,
+        "predicted": [
+          "manzana"
+        ],
+        "expected": [
+          "durazno",
+          "pomelo|naranja"
+        ],
+        "false_positives": [
+          "manzana"
+        ],
+        "false_negatives": [
+          "durazno",
+          "pomelo|naranja"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "bbaa84971c8ab756.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8950,
+        "predicted": [
+          "tomate",
+          "queso",
+          "albahaca"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "albahaca"
+        ]
+      },
+      {
+        "image": "bcd0632fe5373e9a.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7585,
+        "predicted": [
+          "zanahoria"
+        ],
+        "expected": [
+          "rábano",
+          "zanahoria"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "rábano"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "c2c19be58ed7280b.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8217,
+        "predicted": [
+          "manzana",
+          "pera"
+        ],
+        "expected": [
+          "manzana",
+          "pera"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "c3d45ce73c5622f9.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9582,
+        "predicted": [
+          "pimiento verde",
+          "zanahoria",
+          "cucumi",
+          "cebolla"
+        ],
+        "expected": [
+          "calabacín|pepino",
+          "pimiento"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "calabacín|pepino"
+        ],
+        "not_scored": [
+          "cucumi",
+          "cebolla",
+          "zanahoria"
+        ]
+      },
+      {
+        "image": "c45c6f5677bb523b.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 8123,
+        "predicted": [
+          "pimiento verde",
+          "raíz roja"
+        ],
+        "expected": [
+          "pimiento",
+          "rábano"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "rábano"
+        ],
+        "not_scored": [
+          "raíz roja"
+        ]
+      },
+      {
+        "image": "c4743a548d8b9011.jpg",
+        "precision": 1.0,
+        "recall": 0.333,
+        "f1": 0.5,
+        "latency_ms": 13567,
+        "predicted": [
+          "tomate",
+          "cucumber",
+          "cebolla roja",
+          "mayonesa",
+          "vinagre blanco",
+          "azúcar",
+          "sal",
+          "pimienta negra molida"
+        ],
+        "expected": [
+          "calabacín|pepino",
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "calabacín|pepino",
+          "queso"
+        ],
+        "not_scored": [
+          "cucumber",
+          "cebolla roja",
+          "mayonesa",
+          "vinagre blanco",
+          "azúcar",
+          "sal",
+          "pimienta negra molida"
+        ]
+      },
+      {
+        "image": "c4ab633c41c22eea.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9139,
+        "predicted": [
+          "lechuga",
+          "tomate",
+          "queso",
+          "cebolla"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "lechuga",
+          "cebolla"
+        ]
+      },
+      {
+        "image": "c542d605c0024365.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 9104,
+        "predicted": [
+          "zanahoria",
+          "cebolla",
+          "pimiento"
+        ],
+        "expected": [
+          "pepino|calabacín",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pepino|calabacín",
+          "queso"
+        ],
+        "not_scored": [
+          "cebolla",
+          "zanahoria",
+          "pimiento"
+        ]
+      },
+      {
+        "image": "c765f3e08ac98875.jpg",
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "latency_ms": 9653,
+        "predicted": [
+          "tomate",
+          "queso",
+          "aceituna",
+          "albahaca"
+        ],
+        "expected": [
+          "pan",
+          "tomate"
+        ],
+        "false_positives": [
+          "queso"
+        ],
+        "false_negatives": [
+          "pan"
+        ],
+        "not_scored": [
+          "aceituna",
+          "albahaca"
+        ]
+      },
+      {
+        "image": "ca20cec07ba3a1b7.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 11313,
+        "predicted": [
+          "lechuga",
+          "tomate",
+          "aceituna negra",
+          "queso feta",
+          "pimiento rojo",
+          "radish"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "lechuga",
+          "aceituna negra",
+          "radish",
+          "pimiento rojo"
+        ]
+      },
+      {
+        "image": "ca417837202d69f1.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 7987,
+        "predicted": [
+          "tomate",
+          "albahaca",
+          "pan tostado"
+        ],
+        "expected": [
+          "pan",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "albahaca"
+        ]
+      },
+      {
+        "image": "cb5edca45155e5ba.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 12245,
+        "predicted": [
+          "aguacate",
+          "manzana",
+          "pimiento rojo",
+          "pan integral",
+          "jamón cocido",
+          "crema agria",
+          "mermelada de frutas oscuras"
+        ],
+        "expected": [
+          "manzana",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "queso"
+        ],
+        "not_scored": [
+          "aguacate",
+          "jamón cocido",
+          "crema agria",
+          "mermelada de frutas oscuras",
+          "pimiento rojo",
+          "pan integral"
+        ]
+      },
+      {
+        "image": "cda86ab0b6a6b053.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 7351,
+        "predicted": [
+          "tomate",
+          "calabacín"
+        ],
+        "expected": [
+          "calabacín|pepino",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "d0ac2231cb048520.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 8643,
+        "predicted": [
+          "pimiento",
+          "naranja",
+          "kiwi"
+        ],
+        "expected": [
+          "naranja|pomelo",
+          "pepino|calabacín"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pepino|calabacín"
+        ],
+        "not_scored": [
+          "kiwi",
+          "pimiento"
+        ]
+      },
+      {
+        "image": "d12256aac8aeec4c.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9439,
+        "predicted": [
+          "pan",
+          "lechuga",
+          "limón",
+          "uva"
+        ],
+        "expected": [
+          "pan",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "queso"
+        ],
+        "not_scored": [
+          "lechuga",
+          "limón",
+          "uva"
+        ]
+      },
+      {
+        "image": "d4a83afb84b0f902.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 6332,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "pomelo|naranja"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "d93a9ec22d44e493.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 10013,
+        "predicted": [
+          "zanahoria",
+          "remolacha",
+          "radicha",
+          "papa"
+        ],
+        "expected": [
+          "rábano",
+          "zanahoria"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "rábano"
+        ],
+        "not_scored": [
+          "remolacha",
+          "radicha",
+          "papa"
+        ]
+      },
+      {
+        "image": "db1af159a2c0fef4.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9046,
+        "predicted": [
+          "pollo",
+          "naranja",
+          "zanahoria"
+        ],
+        "expected": [
+          "naranja|pomelo",
+          "papa"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "papa"
+        ],
+        "not_scored": [
+          "pollo",
+          "zanahoria"
+        ]
+      },
+      {
+        "image": "dc03f95d4181a134.jpg",
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "latency_ms": 10203,
+        "predicted": [
+          "brócoli",
+          "tomate",
+          "queso feta",
+          "pimiento rojo"
+        ],
+        "expected": [
+          "brócoli",
+          "tomate"
+        ],
+        "false_positives": [
+          "queso feta"
+        ],
+        "false_negatives": [],
+        "not_scored": [
+          "pimiento rojo"
+        ]
+      },
+      {
+        "image": "dd5dc2bd6c643324.jpg",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "latency_ms": 6390,
+        "predicted": [
+          "granada"
+        ],
+        "expected": [
+          "pomelo|naranja",
+          "sandía"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja",
+          "sandía"
+        ],
+        "not_scored": [
+          "granada"
+        ]
+      },
+      {
+        "image": "ddf37ca11aec712a.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7088,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "pomelo|naranja"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pomelo|naranja"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "de56f0f451dc1e23.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 8043,
+        "predicted": [
+          "tomate",
+          "zanahoria"
+        ],
+        "expected": [
+          "calabacín|pepino",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "calabacín|pepino"
+        ],
+        "not_scored": [
+          "zanahoria"
+        ]
+      },
+      {
+        "image": "e2e7cae075ad9aa2.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 7334,
+        "predicted": [
+          "limón"
+        ],
+        "expected": [
+          "limón",
+          "naranja|pomelo"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "naranja|pomelo"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "e38a9898bf52276d.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 8012,
+        "predicted": [
+          "camarón",
+          "zanahoria"
+        ],
+        "expected": [
+          "camarón",
+          "mango"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "mango"
+        ],
+        "not_scored": [
+          "zanahoria"
+        ]
+      },
+      {
+        "image": "eb59e848dbd5e79c.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9280,
+        "predicted": [
+          "tomate",
+          "queso",
+          "cebolla"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "cebolla"
+        ]
+      },
+      {
+        "image": "efef91fe41f85986.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 9192,
+        "predicted": [
+          "pollo",
+          "papa",
+          "pan"
+        ],
+        "expected": [
+          "pan",
+          "papa"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "pollo"
+        ]
+      },
+      {
+        "image": "f27f0357d49fee41.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 6322,
+        "predicted": [
+          "sandía"
+        ],
+        "expected": [
+          "calabaza|melón",
+          "sandía"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "calabaza|melón"
+        ],
+        "not_scored": []
+      },
+      {
+        "image": "f3ea4beadc8bdb75.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8959,
+        "predicted": [
+          "camarón",
+          "tomate",
+          "champiñón"
+        ],
+        "expected": [
+          "camarón",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "champiñón"
+        ]
+      },
+      {
+        "image": "faa0453ecfeb8ade.jpg",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "latency_ms": 9819,
+        "predicted": [
+          "zanahoria",
+          "pimiento verde",
+          "cucumárs",
+          "ajo"
+        ],
+        "expected": [
+          "pepino|calabacín",
+          "zanahoria"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "pepino|calabacín"
+        ],
+        "not_scored": [
+          "cucumárs",
+          "ajo",
+          "pimiento verde"
+        ]
+      },
+      {
+        "image": "fab4600fdc2b48b7.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8012,
+        "predicted": [
+          "pimiento verde",
+          "tomate cherry"
+        ],
+        "expected": [
+          "pimiento",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": []
+      },
+      {
+        "image": "fdc8c9fe489d9cad.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8771,
+        "predicted": [
+          "tomate",
+          "queso",
+          "lechuga"
+        ],
+        "expected": [
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "not_scored": [
+          "lechuga"
+        ]
+      }
+    ]
+  }
+}

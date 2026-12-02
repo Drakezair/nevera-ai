@@ -1,30 +1,31 @@
 {
-  "date": "2026-12-02T01:38:24+00:00",
+  "date": "2026-12-02T04:54:14+00:00",
   "mode": "ollama",
   "vision_model": "qwen3-vl:4b-instruct",
   "text_model": "qwen2.5:3b",
   "image_max_side": 768,
   "synthetic": true,
+  "dataset": "synthetic",
   "vision": {
     "dataset": "evals/dataset/synthetic",
     "images": 6,
     "errors": 0,
-    "precision": 0.889,
-    "recall": 0.828,
-    "f1": 0.857,
-    "macro_f1": 0.851,
+    "precision": 0.852,
+    "recall": 0.793,
+    "f1": 0.821,
+    "macro_f1": 0.795,
     "latency_ms": {
-      "p50": 13372.0,
-      "p95": 16217.2
+      "p50": 9830.8,
+      "p95": 11101.4
     },
-    "tokens_per_second": 20.6,
+    "tokens_per_second": 33.0,
     "per_image": [
       {
         "image": "sintetica-01.jpg",
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "latency_ms": 16288,
+        "latency_ms": 9827,
         "predicted": [
           "tomate",
           "huevo",
@@ -45,7 +46,7 @@
         "precision": 0.75,
         "recall": 0.6,
         "f1": 0.667,
-        "latency_ms": 11731,
+        "latency_ms": 9656,
         "predicted": [
           "yogur",
           "mantequilla",
@@ -72,7 +73,7 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "latency_ms": 14554,
+        "latency_ms": 11147,
         "predicted": [
           "zanahoria",
           "manzana",
@@ -94,14 +95,14 @@
       },
       {
         "image": "sintetica-04.jpg",
-        "precision": 0.667,
-        "recall": 0.667,
-        "f1": 0.667,
-        "latency_ms": 10401,
+        "precision": 0.333,
+        "recall": 0.333,
+        "f1": 0.333,
+        "latency_ms": 7886,
         "predicted": [
           "tomate",
           "huevo",
-          "lechuga"
+          "cebolla"
         ],
         "expected": [
           "lechuga",
@@ -109,9 +110,11 @@
           "limón"
         ],
         "false_positives": [
-          "huevo"
+          "huevo",
+          "cebolla"
         ],
         "false_negatives": [
+          "lechuga",
           "limón"
         ]
       },
@@ -120,7 +123,7 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "latency_ms": 12190,
+        "latency_ms": 9835,
         "predicted": [
           "manzana",
           "huevo",
@@ -141,7 +144,7 @@
         "precision": 0.833,
         "recall": 0.714,
         "f1": 0.769,
-        "latency_ms": 16003,
+        "latency_ms": 10964,
         "predicted": [
           "zanahoria",
           "huevo",
@@ -172,9 +175,9 @@
   "recipes": {
     "cases": 6,
     "recipes_generated": 18,
-    "recipes_kept": 15,
+    "recipes_kept": 18,
     "missing_consistent_pct": {
-      "before": 0.0,
+      "before": 16.7,
       "after": 100.0
     },
     "respects_prefs_pct": {
@@ -182,10 +185,10 @@
       "after": 100.0
     },
     "latency_ms": {
-      "p50": 28391.5,
-      "p95": 36047.9
+      "p50": 23003.3,
+      "p95": 29893.0
     },
-    "tokens_per_second": 35.7,
+    "tokens_per_second": 44.6,
     "per_case": [
       {
         "id": "basico",
@@ -207,30 +210,17 @@
         "id": "vegano",
         "generated": 3,
         "kept": 3,
-        "raw_missing_consistent": 0,
+        "raw_missing_consistent": 3,
         "raw_respects_prefs": 3,
         "discarded": []
       },
       {
         "id": "sin-gluten-con-pollo",
         "generated": 3,
-        "kept": 0,
+        "kept": 3,
         "raw_missing_consistent": 0,
         "raw_respects_prefs": 3,
-        "discarded": [
-          {
-            "title": "Pollo al Limón con Zanahoria y Ajo",
-            "reason": "Contiene pasta: no es sin gluten"
-          },
-          {
-            "title": "Pollo al Limón con Papas y Ajo",
-            "reason": "Contiene pasta: no es sin gluten"
-          },
-          {
-            "title": "Pollo al Limón con Zanahoria y Ajo",
-            "reason": "Receta duplicada"
-          }
-        ]
+        "discarded": []
       },
       {
         "id": "sin-lactosa",

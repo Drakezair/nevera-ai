@@ -1,10 +1,10 @@
 """Evaluate ingredient detection and recipe quality using the backend code.
 
-    python evals/run_eval.py
-    python evals/run_eval.py --model qwen3-vl:2b-instruct
-    python evals/run_eval.py --mode mock
-    python evals/run_eval.py --dataset evals/dataset/openimages --skip-recipes
-    python evals/run_eval.py --table
+python evals/run_eval.py
+python evals/run_eval.py --model qwen3-vl:2b-instruct
+python evals/run_eval.py --mode mock
+python evals/run_eval.py --dataset evals/dataset/openimages --skip-recipes
+python evals/run_eval.py --table
 """
 
 from __future__ import annotations
@@ -23,13 +23,17 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "backend"))
 
-from app.config import Settings  # noqa: E402
-from app.llm import LLMClient, LLMError, build_client  # noqa: E402
-from app.schemas import Preferences  # noqa: E402
-from app.services.images import prepare_image  # noqa: E402
-from app.services.normalize import matches, normalize_names  # noqa: E402
-from app.services.pipeline import analyze_image  # noqa: E402
-from app.services.validation import missing_is_consistent, respects_prefs, validate_recipes  # noqa: E402
+from app.config import Settings
+from app.llm import LLMClient, LLMError, build_client
+from app.schemas import Preferences
+from app.services.images import prepare_image
+from app.services.normalize import matches, normalize_names
+from app.services.pipeline import analyze_image
+from app.services.validation import (
+    missing_is_consistent,
+    respects_prefs,
+    validate_recipes,
+)
 
 RESULTS = ROOT / "results"
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
@@ -76,7 +80,9 @@ def pct(n: int, d: int) -> float | None:
 
 
 async def eval_vision(llm: LLMClient, dataset: Path, max_side: int) -> dict[str, Any]:
-    labels: dict[str, Any] = json.loads((dataset / "labels.json").read_text(encoding="utf-8"))
+    labels: dict[str, Any] = json.loads(
+        (dataset / "labels.json").read_text(encoding="utf-8")
+    )
     # Closed-vocabulary datasets: out-of-vocabulary predictions cannot be verified and are not scored.
     vocabulary: list[str] = labels.get("_vocabulary") or []
     rows: list[dict[str, Any]] = []
@@ -127,23 +133,50 @@ async def eval_vision(llm: LLMClient, dataset: Path, max_side: int) -> dict[str,
         latencies.append(latency)
         if out.metrics.tokens_per_second:
             tps.append(out.metrics.tokens_per_second)
-        rows.append({"image": fname, "precision": p, "recall": r, "f1": f, "latency_ms": round(latency),
-                     "predicted": pred, "expected": gold, "false_positives": fp, "false_negatives": fn,
-                     **({"not_scored": oov + ignored} if vocabulary else {})})
-        print(f"  ✓ {fname}: P={p:.2f} R={r:.2f} F1={f:.2f} ({latency / 1000:.1f}s)", file=sys.stderr)
+        rows.append(
+            {
+                "image": fname,
+                "precision": p,
+                "recall": r,
+                "f1": f,
+                "latency_ms": round(latency),
+                "predicted": pred,
+                "expected": gold,
+                "false_positives": fp,
+                "false_negatives": fn,
+                **({"not_scored": oov + ignored} if vocabulary else {}),
+            }
+        )
+        print(
+            f"  ✓ {fname}: P={p:.2f} R={r:.2f} F1={f:.2f} ({latency / 1000:.1f}s)",
+            file=sys.stderr,
+        )
 
     p, r, f = prf(tp_all, fp_all, fn_all)
     ok = [row for row in rows if "f1" in row]
     return {
-        "dataset": str(dataset.relative_to(ROOT.parent)) if dataset.is_relative_to(ROOT.parent) else str(dataset),
+        "dataset": str(dataset.relative_to(ROOT.parent))
+        if dataset.is_relative_to(ROOT.parent)
+        else str(dataset),
         "images": len(ok),
         "errors": len(rows) - len(ok),
-        "precision": p, "recall": r, "f1": f,
+        "precision": p,
+        "recall": r,
+        "f1": f,
         "macro_f1": round(statistics.mean(x["f1"] for x in ok), 3) if ok else None,
-        "latency_ms": {"p50": percentile(latencies, 0.5), "p95": percentile(latencies, 0.95)},
+        "latency_ms": {
+            "p50": percentile(latencies, 0.5),
+            "p95": percentile(latencies, 0.95),
+        },
         "tokens_per_second": round(statistics.mean(tps), 1) if tps else None,
-        **({"vocabulary_size": len(vocabulary),
-            "oov_per_image": round(oov_total / len(ok), 2) if ok else None} if vocabulary else {}),
+        **(
+            {
+                "vocabulary_size": len(vocabulary),
+                "oov_per_image": round(oov_total / len(ok), 2) if ok else None,
+            }
+            if vocabulary
+            else {}
+        ),
         "per_image": rows,
     }
 
@@ -180,18 +213,36 @@ async def eval_recipes(llm: LLMClient, cases_path: Path) -> dict[str, Any]:
         val_total += len(kept)
         val_consistent += vc
         val_prefs += vp
-        per_case.append({"id": case["id"], "generated": len(raw), "kept": len(kept),
-                         "raw_missing_consistent": rc, "raw_respects_prefs": rp,
-                         "discarded": [d.model_dump() for d in report.discarded]})
-        print(f"  ✓ recipe {case['id']}: {rc}/{len(raw)} consistent before, {vc}/{len(kept)} after",
-              file=sys.stderr)
+        per_case.append(
+            {
+                "id": case["id"],
+                "generated": len(raw),
+                "kept": len(kept),
+                "raw_missing_consistent": rc,
+                "raw_respects_prefs": rp,
+                "discarded": [d.model_dump() for d in report.discarded],
+            }
+        )
+        print(
+            f"  ✓ recipe {case['id']}: {rc}/{len(raw)} consistent before, {vc}/{len(kept)} after",
+            file=sys.stderr,
+        )
     return {
         "cases": len(cases),
         "recipes_generated": raw_total,
         "recipes_kept": val_total,
-        "missing_consistent_pct": {"before": pct(raw_consistent, raw_total), "after": pct(val_consistent, val_total)},
-        "respects_prefs_pct": {"before": pct(raw_prefs, raw_total), "after": pct(val_prefs, val_total)},
-        "latency_ms": {"p50": percentile(latencies, 0.5), "p95": percentile(latencies, 0.95)},
+        "missing_consistent_pct": {
+            "before": pct(raw_consistent, raw_total),
+            "after": pct(val_consistent, val_total),
+        },
+        "respects_prefs_pct": {
+            "before": pct(raw_prefs, raw_total),
+            "after": pct(val_prefs, val_total),
+        },
+        "latency_ms": {
+            "p50": percentile(latencies, 0.5),
+            "p95": percentile(latencies, 0.95),
+        },
         "tokens_per_second": round(statistics.mean(tps), 1) if tps else None,
         "per_case": per_case,
     }
@@ -214,7 +265,9 @@ def fmt(v: Any, suffix: str = "") -> str:
 def markdown_table(runs: list[dict[str, Any]]) -> str:
     latest: dict[tuple[str, str, str], dict[str, Any]] = {}
     for r in runs:
-        latest[(r["vision_model"], r["mode"], (r.get("vision") or {}).get("dataset", ""))] = r
+        latest[
+            (r["vision_model"], r["mode"], (r.get("vision") or {}).get("dataset", ""))
+        ] = r
     lines = [
         "| Vision model | Mode | Dataset | Images | Precision | Recall | F1 | p50 | p95 | tok/s |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -259,16 +312,24 @@ def default_dataset() -> Path:
 
 
 async def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--model", help="Vision model (default: VISION_MODEL)")
     ap.add_argument("--text-model", help="Text model (default: TEXT_MODEL)")
     ap.add_argument("--mode", choices=["ollama", "mock"], help="Default: LLM_MODE")
-    ap.add_argument("--ollama-url", help="Default: OLLAMA_URL or http://localhost:11434")
+    ap.add_argument(
+        "--ollama-url", help="Default: OLLAMA_URL or http://localhost:11434"
+    )
     ap.add_argument("--dataset", type=Path, help="Folder with labels.json and images")
-    ap.add_argument("--cases", type=Path, default=ROOT / "dataset" / "recipe_cases.json")
+    ap.add_argument(
+        "--cases", type=Path, default=ROOT / "dataset" / "recipe_cases.json"
+    )
     ap.add_argument("--skip-vision", action="store_true")
     ap.add_argument("--skip-recipes", action="store_true")
-    ap.add_argument("--table", action="store_true", help="Print the table of saved results")
+    ap.add_argument(
+        "--table", action="store_true", help="Print the table of saved results"
+    )
     args = ap.parse_args()
 
     if args.table:
@@ -290,7 +351,10 @@ async def main() -> None:
     llm = build_client(s)
     dataset = (args.dataset or default_dataset()).resolve()
 
-    print(f"→ mode={s.llm_mode} vision={s.vision_model} text={s.text_model} dataset={dataset}", file=sys.stderr)
+    print(
+        f"→ mode={s.llm_mode} vision={s.vision_model} text={s.text_model} dataset={dataset}",
+        file=sys.stderr,
+    )
     if s.llm_mode == "ollama":
         h = await llm.health()
         if h["status"] == "down":
@@ -319,7 +383,9 @@ async def main() -> None:
     if s.llm_mode == "mock":
         slug = f"mock_{slug}"
     out = RESULTS / f"{slug}-{started.strftime('%Y%m%d-%H%M%S')}.json"
-    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(f"✓ Saved {out.relative_to(ROOT.parent)}\n", file=sys.stderr)
     print(markdown_table(load_runs()))
 

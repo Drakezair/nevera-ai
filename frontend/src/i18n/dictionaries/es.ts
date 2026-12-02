@@ -408,6 +408,22 @@ const es = {
     cols: { model: "Modelo", photos: "Fotos", precision: "Precisión", recall: "Recall", f1: "F1", photo: "Foto", fp: "Sobraron (FP)", fn: "Faltaron (FN)" },
     detailTitle: "Detalle por foto",
     error: "error",
+    datasetsLabel: "Dataset",
+    datasets: {
+      openimages: {
+        name: "Fotos reales · Open Images",
+        body: "Fotos reales de cocina y comida del split de validación de Open Images V7 (imágenes CC BY 2.0, anotaciones CC BY 4.0 de Google). Solo puntúan las clases verificadas por personas; lo que el modelo nombra fuera del vocabulario no suma ni resta.",
+      },
+      synthetic: {
+        name: "Sintético",
+        body: "Ilustraciones generadas por código para validar el pipeline. Es más fácil que una foto real.",
+      },
+      photos: { name: "Fotos propias", body: "Fotos tomadas para este proyecto." },
+    },
+    scored: "{n} de {total}",
+    failedNote: "{n} fotos sin respuesta válida (JSON inválido tras el reintento) quedan fuera de las métricas.",
+    oovNote: "{oov} ingredientes por foto, de media, quedaron fuera del vocabulario de {vocab} clases y no puntúan.",
+    sourceLink: "Licencia y atribución",
   },
   notFound: {
     eyebrow: "Error 404",

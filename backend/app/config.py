@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     request_timeout_s: float = 120.0
     health_timeout_s: float = 2.5
     temperature: float = 0.1
+    # Small VLMs fall into "item, item, item..." loops on busy photos.
+    vision_repeat_penalty: float = 1.1
     mock_latency_ms: int = 900
 
     allowed_origins: str = "http://localhost:3000"

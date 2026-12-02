@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import time
 import uuid
@@ -24,6 +23,7 @@ from app.logging_setup import request_id_var, setup_logging
 from app.queue import InferenceQueue, QueueFull
 from app.ratelimit import RateLimiter, client_ip
 from app.schemas import AnalyzeResponse, DemoResponse, RecipesRequest, RecipesResponse
+from app.services.evals_store import load_runs
 from app.services.images import ALLOWED_CONTENT_TYPES, InvalidImage, prepare_image
 from app.services.pipeline import analyze_image, make_recipes
 
@@ -244,17 +244,10 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None, r
 
     @app.get("/api/evals")
     async def evals() -> JSONResponse:
-        d = s.evals_dir
-        files = sorted(d.glob("*.json"), key=lambda p: p.stat().st_mtime) if d.is_dir() else []
-        if not files:
+        runs = load_runs(s.evals_dir)
+        if not runs:
             raise HTTPException(404, "No eval results yet. Run `make eval`.")
-        runs = []
-        for f in files[-6:]:
-            try:
-                runs.append(json.loads(f.read_text(encoding="utf-8")))
-            except (OSError, json.JSONDecodeError):
-                continue
-        latest = runs[-1] if runs else None
+        latest = runs[-1]
         return JSONResponse(
             {"latest": latest, "runs": runs},
             headers={"Cache-Control": "public, max-age=300"},

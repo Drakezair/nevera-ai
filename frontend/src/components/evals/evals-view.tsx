@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CloudOff, Database, Terminal } from "lucide-react";
+import { AlertTriangle, CloudOff, Database, ExternalLink, Terminal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import snapshot from "@/data/evals-snapshot.json";
 import { useI18n } from "@/i18n/client";
@@ -15,9 +15,22 @@ const SERIES = [
   { key: "f1", color: "bg-viz-3", swatch: "var(--viz-3)" },
 ] as const;
 
-function latestByModel(runs: EvalRun[]) {
+const DATASET_ORDER = ["openimages", "photos", "synthetic"];
+const OPEN_IMAGES_URL = "https://storage.googleapis.com/openimages/web/index.html";
+
+function datasetOf(r: EvalRun): string {
+  return r.dataset ?? r.vision?.dataset.split("/").pop() ?? (r.synthetic ? "synthetic" : "unknown");
+}
+
+function datasetsIn(runs: EvalRun[]): string[] {
+  const found = [...new Set(runs.filter((r) => r.vision).map(datasetOf))];
+  const rank = (d: string) => (DATASET_ORDER.includes(d) ? DATASET_ORDER.indexOf(d) : DATASET_ORDER.length);
+  return found.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+function latestByModel(runs: EvalRun[], dataset: string) {
   const map = new Map<string, EvalRun>();
-  for (const r of runs) if (r.vision) map.set(`${r.vision_model}·${r.mode}`, r);
+  for (const r of runs) if (r.vision && datasetOf(r) === dataset) map.set(`${r.vision_model}·${r.mode}`, r);
   return [...map.values()].sort((a, b) => a.vision_model.localeCompare(b.vision_model));
 }
 
@@ -118,10 +131,13 @@ export function EvalsView() {
     };
   }, []);
 
-  const models = useMemo(() => (data ? latestByModel(data.runs) : []), [data]);
+  const datasets = useMemo(() => (data ? datasetsIn(data.runs) : []), [data]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const dataset = picked && datasets.includes(picked) ? picked : (datasets[0] ?? "");
+  const models = useMemo(() => (data ? latestByModel(data.runs, dataset) : []), [data, dataset]);
   const recipesRun = useMemo(() => data?.runs.slice().reverse().find((r) => r.recipes), [data]);
   const best = useMemo(() => models.slice().sort((a, b) => (b.vision?.f1 ?? 0) - (a.vision?.f1 ?? 0))[0], [models]);
-  const synthetic = models.some((m) => m.synthetic);
+  const synthetic = dataset === "synthetic";
   const mock = models.some((m) => m.mode === "mock");
   const maxLatency = Math.max(1, ...models.map((m) => m.vision?.latency_ms.p95 ?? 0));
 
@@ -152,6 +168,9 @@ export function EvalsView() {
 
   const rec = recipesRun?.recipes;
   const bv = best.vision;
+  const info = (t.datasets as Record<string, { name: string; body: string } | undefined>)[dataset];
+  const failed = models.reduce((n, m) => n + (m.vision?.errors ?? 0), 0);
+  const lastDate = models.reduce((d, m) => (m.date > d ? m.date : d), best.date);
 
   return (
     <div className="mt-8">
@@ -161,9 +180,49 @@ export function EvalsView() {
           {source === "live" ? t.live : t.snapshot}
         </span>
         <span className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1.5 text-ink-soft">
-          {fmt(t.lastRun, { date: new Date(data!.latest?.date ?? best.date).toLocaleDateString(tag, { dateStyle: "medium" }) })}
+          {fmt(t.lastRun, { date: new Date(lastDate).toLocaleDateString(tag, { dateStyle: "medium" }) })}
         </span>
       </div>
+
+      {datasets.length > 1 && (
+        <div role="tablist" aria-label={t.datasetsLabel} className="mt-6 inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface p-1">
+          {datasets.map((d) => (
+            <button
+              key={d}
+              role="tab"
+              type="button"
+              aria-selected={d === dataset}
+              onClick={() => setPicked(d)}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                d === dataset ? "bg-ink text-bg" : "text-ink-soft hover:bg-surface-2",
+              )}
+            >
+              {(t.datasets as Record<string, { name: string } | undefined>)[d]?.name ?? d}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {info && (
+        <div className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm text-ink-soft">
+          <p>{info.body}</p>
+          {(failed > 0 || bv.oov_per_image != null) && (
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {failed > 0 && <li>{fmt(t.failedNote, { n: failed })}</li>}
+              {bv.oov_per_image != null && bv.vocabulary_size != null && (
+                <li>{fmt(t.oovNote, { oov: bv.oov_per_image, vocab: bv.vocabulary_size })}</li>
+              )}
+            </ul>
+          )}
+          {dataset === "openimages" && (
+            <a href={OPEN_IMAGES_URL} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline">
+              {t.sourceLink}
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          )}
+        </div>
+      )}
 
       {(synthetic || mock) && (
         <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-saffron/50 bg-saffron-soft/60 p-4 text-sm text-ink-soft">
@@ -298,7 +357,9 @@ export function EvalsView() {
               {models.map((m) => (
                 <tr key={m.vision_model + m.mode} className="hover:bg-surface-2/60">
                   <th scope="row" className="px-6 py-3 font-semibold">{m.vision_model}</th>
-                  <td className="px-3 py-3 text-right">{m.vision!.images}</td>
+                  <td className="px-3 py-3 text-right">
+                    {m.vision!.errors ? fmt(t.scored, { n: m.vision!.images, total: m.vision!.images + m.vision!.errors }) : m.vision!.images}
+                  </td>
                   <td className="px-3 py-3 text-right">{m.vision!.precision.toFixed(3)}</td>
                   <td className="px-3 py-3 text-right">{m.vision!.recall.toFixed(3)}</td>
                   <td className="px-3 py-3 text-right font-semibold">{m.vision!.f1.toFixed(3)}</td>

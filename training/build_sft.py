@@ -28,11 +28,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.config import Settings  # noqa: E402
-from app.llm import LLMError, build_client  # noqa: E402
-from app.services.images import prepare_image  # noqa: E402
-from app.services.normalize import matches  # noqa: E402
-from app.services.pipeline import analyze_image  # noqa: E402
+from app.config import Settings
+from app.llm import LLMError, build_client
+from app.services.images import prepare_image
+from app.services.normalize import matches
+from app.services.pipeline import analyze_image
 
 POOL = ROOT / "training" / "data" / "pool"
 OUT = ROOT / "training" / "data" / "sft"

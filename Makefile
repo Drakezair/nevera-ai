@@ -6,7 +6,7 @@ PY := backend/.venv/bin/python
 
 .DEFAULT_GOAL := help
 .PHONY: help dev dev-mock down logs ps test lint typecheck e2e screenshots eval eval-mock doctor models setup-mac venv prod-build prod-up \
-	train-venv data eval-real sft train export eval-ft
+	train-venv data eval-real sft train export eval-ft snapshot
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -62,6 +62,9 @@ train-venv: ## Create the training venv (PyTorch, transformers, PEFT)
 data: ## Download the CC BY Open Images subset
 	@test -x $(PY) || $(MAKE) venv
 	$(PY) training/prepare_openimages.py
+
+snapshot: ## Refresh the /evals fallback copy from evals/results
+	@$(PY) evals/snapshot.py
 
 eval-real: ## Vision evals on real Open Images photos (MODEL=...)
 	$(PY) evals/run_eval.py --dataset evals/dataset/openimages --skip-recipes $(if $(MODEL),--model $(MODEL),)

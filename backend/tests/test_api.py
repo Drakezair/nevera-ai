@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Callable
 from typing import Any
 
@@ -221,3 +222,16 @@ async def test_evals_endpoint(make_client: Factory, tmp_path: Any) -> None:
     (tmp_path / "m-2026.json").write_text('{"model": "m", "vision": {"f1": 0.8}}')
     r = await client.get("/api/evals")
     assert r.status_code == 200 and r.json()["latest"]["model"] == "m"
+
+
+async def test_evals_keeps_latest_run_per_dataset(make_client: Factory, tmp_path: Any) -> None:
+    def run(name: str, date: str, dataset: str, f1: float) -> None:
+        body = {"date": date, "mode": "ollama", "vision_model": "m", "dataset": dataset, "vision": {"f1": f1}}
+        (tmp_path / f"{name}.json").write_text(json.dumps(body))
+
+    run("a", "2026-01-01", "synthetic", 0.5)
+    run("b", "2026-01-03", "synthetic", 0.6)
+    run("c", "2026-01-02", "openimages", 0.7)
+    client = await make_client(evals_dir=tmp_path)
+    runs = (await client.get("/api/evals")).json()["runs"]
+    assert [(r["dataset"], r["vision"]["f1"]) for r in runs] == [("openimages", 0.7), ("synthetic", 0.6)]

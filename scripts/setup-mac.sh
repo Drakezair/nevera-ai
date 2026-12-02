@@ -22,16 +22,8 @@ if [[ -z "$TS_IP" ]]; then
   printf "${Y}Tailscale is not connected.${N} Install it from https://tailscale.com/download, log in and rerun.\n"
 else
   echo "Mac Tailscale IP: $TS_IP"
-  launchctl setenv OLLAMA_HOST "$TS_IP:11434"
-  launchctl setenv OLLAMA_KEEP_ALIVE "30m"
-  echo "OLLAMA_HOST=$TS_IP:11434 set via launchctl (not persistent across reboots, see docs/mac-setup.md)."
-  if pgrep -xq Ollama; then
-    osascript -e 'quit app "Ollama"' || true
-    sleep 2
-    open -a Ollama
-  else
-    echo "Start Ollama with: OLLAMA_HOST=$TS_IP:11434 ollama serve"
-  fi
+  "$TS" serve --bg --tcp 11434 tcp://127.0.0.1:11434
+  echo "Ollama stays on 127.0.0.1; tailscale serve forwards $TS_IP:11434 (tailnet only, persists across reboots)."
   printf "\nFrom the VPS: curl http://%s:11434/api/version\n" "$TS_IP"
   printf "Dokploy: ${G}OLLAMA_URL=http://%s:11434${N}\n" "$TS_IP"
 fi

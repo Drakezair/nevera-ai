@@ -32,11 +32,18 @@ class OllamaClient(LLMClient):
         await self._http.aclose()
 
     async def _chat(
-        self, model: str, messages: list[dict[str, Any]], schema: type[M], num_predict: int | None = None
+        self,
+        model: str,
+        messages: list[dict[str, Any]],
+        schema: type[M],
+        num_predict: int | None = None,
+        repeat_penalty: float | None = None,
     ) -> LLMResult[M]:
         options: dict[str, Any] = {"temperature": self.s.temperature}
         if num_predict:
             options["num_predict"] = num_predict
+        if repeat_penalty:
+            options["repeat_penalty"] = repeat_penalty
         payload = {
             "model": model,
             "messages": messages,
@@ -91,7 +98,13 @@ class OllamaClient(LLMClient):
                 "images": [base64.b64encode(jpeg).decode("ascii")],
             },
         ]
-        return await self._chat(self.s.vision_model, messages, VisionLLM, num_predict=1024)
+        return await self._chat(
+            self.s.vision_model,
+            messages,
+            VisionLLM,
+            num_predict=1024,
+            repeat_penalty=self.s.vision_repeat_penalty,
+        )
 
     async def generate_recipes(
         self, ingredients: list[str], prefs: Preferences, retry_hint: str | None = None

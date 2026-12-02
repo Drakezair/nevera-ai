@@ -1,211 +1,244 @@
 # Nevera AI
 
-**Foto de tu nevera → ingredientes → 3 recetas con lo que tienes.** Un modelo de
-visión y uno de texto corren en un Mac con Ollama, servidos a internet por una API
-FastAPI en un VPS. Cero costo de APIs de IA.
+**Photo of your fridge → ingredients → three recipes with what you already have.**
+A vision model and a text model run on a Mac with Ollama and are served to the
+internet by a FastAPI backend on a VPS. Zero AI API cost.
+
+Live: <https://neveraai.ownlab.cloud> (Spanish and English UI)
 
 ![Landing](docs/screenshots/landing-desktop.png)
 
-| Recetas (oscuro) | Ingredientes (móvil) |
+| Recipes (dark) | Ingredients (mobile) |
 |---|---|
-| ![Recetas](docs/screenshots/recipes-desktop-dark.png) | ![Ingredientes](docs/screenshots/ingredients-mobile.png) |
+| ![Recipes](docs/screenshots/recipes-desktop-dark.png) | ![Ingredients](docs/screenshots/ingredients-mobile.png) |
 
 ![Evals](docs/screenshots/evals-desktop.png)
 
-## Qué es y por qué corre en local
+## What it does
 
-1. Subes o tomas una foto (drag & drop, `capture="environment"` en móvil).
-2. Un modelo de visión **local** lista solo los ingredientes visibles, con confianza.
-3. Corriges la lista con chips editables (los modelos de 3–4B se equivocan).
-4. Eliges dieta, tiempo y porciones, y recibes 3 recetas con lo que falta resaltado
-   y la lista de compras consolidada.
+1. Upload or take a photo (drag and drop, `capture="environment"` on mobile).
+2. A local vision model lists only the visible ingredients, with a confidence level.
+3. Fix the list with editable chips; 3–4B models make mistakes.
+4. Pick diet, time and servings, and get three recipes with the missing items
+   highlighted and a consolidated shopping list.
 
-Corre en local por tres razones: las fotos de tu cocina no salen de casa, el costo
-marginal es cero y demuestra que se puede llevar un LLM pequeño a producción con
-ingeniería alrededor: salida estructurada, validación determinista, colas y evals.
+It runs locally for three reasons: kitchen photos never leave the house, the
+marginal cost is zero, and it shows that a small LLM can go to production when the
+engineering around it does the heavy lifting: structured output, deterministic
+validation, queueing, evals and fine-tuning.
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    U(("Navegador")) -->|app estática| FE["Next.js<br/>Vercel"]
+    U(("Browser")) -->|static app| FE["Next.js<br/>Vercel"]
     U -->|"HTTPS + CORS"| TR["Traefik<br/>Dokploy"]
     subgraph VPS
-        TR --> API["FastAPI<br/>cola · rate limit · validación"]
+        TR --> API["FastAPI<br/>queue · rate limit · validation"]
         API <--> R[("Redis")]
     end
-    API -->|"Tailscale<br/>100.x:11434"| OL["Ollama en el Mac<br/>qwen3-vl:4b · qwen2.5:3b"]
+    API -->|"Tailscale<br/>100.x:11434"| OL["Ollama on the Mac<br/>qwen3-vl:4b · qwen2.5:3b"]
 ```
 
-El navegador **nunca** habla con el Mac. Más detalle en [`docs/architecture.md`](docs/architecture.md).
+The browser never talks to the Mac. Details in [`docs/architecture.md`](docs/architecture.md).
 
-## Decisiones de diseño
+## Design decisions
 
-- **Salida estructurada.** Los modelos Pydantic (`VisionLLM`, `RecipesLLM`) se
-  convierten a JSON Schema y van en el campo `format` de `POST /api/chat`
-  (`stream:false`, `keep_alive`, `temperature 0.1`). No se parsea texto libre. Si el
-  JSON aun así es inválido, se reintenta una vez.
-- **Validación determinista** (`backend/app/services/validation.py`). El LLM
-  propone y las reglas deciden: quitan de `missing` lo que el usuario ya tiene,
-  añaden lo que olvidó declarar, recalculan `uses` y "tienes X de Y", descartan
-  recetas que superan `max_minutes` o rompen la dieta de forma evidente (listas de
-  palabras con excepciones como "leche de coco") y consolidan la lista de compras.
-  En los evals reales, el `missing` del modelo era consistente en **0 %** de las
-  recetas y tras validar lo es en **100 %**.
-- **Normalización** (`normalize.py`): minúsculas, plural → singular, alias
-  regionales (`jitomate → tomate`, `palta → aguacate`), basura fuera (`estante`,
-  `botella`) y comparación sin acentos por subconjunto de palabras (`pollo` ≈
-  `pechuga de pollo`, pero `sal` ≠ `salsa`).
-- **Cola y rate limit.** El Mac atiende una inferencia a la vez:
-  `asyncio.Semaphore(MAX_CONCURRENT)` con contador de espera. Si hay más de
-  `MAX_QUEUE` esperando, la API responde `429` con `queue_position`. El rate limit
-  usa una ventana deslizante por IP en Redis (sorted set). La IP se lee de
-  `X-Forwarded-For` en la posición `-TRUSTED_PROXY_HOPS`, porque Traefik añade la
-  IP real al final y las entradas de la izquierda se pueden falsificar. Si Redis
-  cae, el límite pasa a memoria (fail-open controlado).
-- **Un solo worker de uvicorn.** La cola vive en memoria del proceso. Con N workers
-  habría N colas y el Mac recibiría N× peticiones. La API solo espera I/O, así que
-  un worker async basta.
-- **Modo demo.** Si Ollama no responde (Mac dormido, timeout, modelo ausente) la API
-  devuelve `503 {"demo_available": true}`, el header muestra "Modelo desconectado"
-  y la UI ofrece `GET /api/demo`. Si la API tampoco responde, el front usa una copia
-  embebida. La app nunca se ve rota.
-- **El front llama directo a la API.** No hay funciones serverless de Vercel como
-  proxy: una inferencia de 30–60 s no choca con timeouts intermedios. El CORS se
-  restringe al dominio del front.
-- **`LLM_MODE=mock`.** Respuestas realistas que imitan los errores típicos de un
-  modelo pequeño (plurales, duplicados, `missing` inconsistente, ignorar el tiempo),
-  para desarrollar la UI, correr los tests y la CI sin Ollama.
-- **Imágenes.** El navegador reduce la foto a 1280 px antes de subirla. El backend
-  valida el tipo real con Pillow, corrige la orientación EXIF, redimensiona a 768 px
-  y recomprime a JPEG. Menos tokens de imagen significa inferencia más rápida.
-- **Observabilidad.** Logs JSON con `request_id` y tiempos por etapa (`resize`,
-  `queue_wait`, `inference`). Las métricas de Ollama (`eval_count / eval_duration`
-  → tokens/s) llegan hasta la UI ("Bajo el capó").
+- **Structured output.** Pydantic models (`VisionLLM`, `RecipesLLM`) are turned into
+  JSON Schema and sent in the `format` field of `POST /api/chat` (`stream:false`,
+  `keep_alive`, `temperature 0.1`). No free-text parsing. Invalid JSON is retried
+  once.
+- **Repetition loops.** On busy photos the 2B model would emit the same item dozens
+  of times until `num_predict` cut the JSON, failing 24 of 85 Open Images photos.
+  A `repeat_penalty` on the vision call fixes it; a sweep picked the smallest value
+  with zero failures:
 
-### Modelos: decisión documentada
+  | `repeat_penalty` | Failed photos (2B) | F1 Open Images | F1 synthetic |
+  |---|---:|---:|---:|
+  | none | 24 / 85 | — | 0.698 |
+  | 1.05 | 5 / 85 | 0.745 | 0.679 |
+  | **1.10** | **0 / 85** | **0.730** | **0.691** |
+  | 1.15 | 0 / 85 | 0.723 | 0.481 |
 
-| Rol | Default | Por qué |
+  A JSON Schema `maxItems` cap was tested too: it produced valid JSON but kept the
+  repeated items. The penalty is not applied to recipes, which legitimately repeat
+  ingredient names.
+- **Deterministic validation** (`backend/app/services/validation.py`). The LLM
+  proposes, rules decide: drop from `missing` what the user already has, add what
+  the model forgot, recompute `uses` and "you have X of Y", discard recipes over
+  `max_minutes` or obviously breaking the diet (word lists with exceptions such as
+  "leche de coco"), and consolidate the shopping list. In the evals, the model's
+  `missing` list was consistent in **17 %** of recipes and in **100 %** after
+  validation.
+- **Normalization** (`normalize.py`): lowercase, plural to singular, regional
+  aliases (`jitomate → tomate`, `palta → aguacate`), junk removal (`estante`,
+  `botella`) and accent-insensitive word-subset matching (`pollo` ≈
+  `pechuga de pollo`, but `sal` ≠ `salsa`).
+- **Queue and rate limit.** The Mac serves one inference at a time:
+  `asyncio.Semaphore(MAX_CONCURRENT)` plus a waiting counter. Above `MAX_QUEUE`
+  waiting requests the API returns `429` with `queue_position`. Rate limiting is a
+  per-IP sliding window in Redis (sorted set). The client IP is read from
+  `X-Forwarded-For` at position `-TRUSTED_PROXY_HOPS`, because Traefik appends the
+  real IP and anything to the left can be spoofed. If Redis is down, limiting falls
+  back to memory.
+- **Single uvicorn worker.** The queue lives in process memory; N workers would
+  mean N queues and N× load on the Mac. The API is I/O bound, so one async worker
+  is enough.
+- **Demo mode.** If Ollama is unreachable (Mac asleep, timeout, missing model) the
+  API returns `503 {"demo_available": true}`, the header shows "Model offline" and
+  the UI offers `GET /api/demo`. If the API is down too, the frontend uses an
+  embedded copy. The app never looks broken.
+- **The frontend calls the API directly.** No Vercel serverless proxy, so a
+  30–60 s inference never hits an intermediate timeout. CORS is restricted to the
+  frontend origin.
+- **`LLM_MODE=mock`.** Realistic responses that mimic typical small-model mistakes
+  (plurals, duplicates, inconsistent `missing`, ignored time limits) for UI work,
+  tests and CI without Ollama.
+- **Images.** The browser downscales to 1280 px before upload. The backend checks
+  the real type with Pillow, fixes EXIF orientation, resizes to 768 px and
+  recompresses to JPEG. Fewer image tokens, faster inference.
+- **Observability.** JSON logs with `request_id` and per-stage timings (`resize`,
+  `queue_wait`, `inference`). Ollama metrics (`eval_count / eval_duration` →
+  tokens/s) are surfaced in the UI ("Under the hood").
+
+### Models
+
+| Role | Default | Why |
 |---|---|---|
-| Visión | `qwen3-vl:4b-instruct` (3.3 GB) | El tag pedido `qwen2.5vl:3b` existe, pero en **Ollama 0.40.x** no carga (`unknown model architecture: 'qwen25vl'` con el motor `llama-server`). `qwen3-vl:4b-instruct` es su sucesor directo, con el mismo orden de RAM. |
-| Visión (poca RAM) | `qwen3-vl:2b-instruct` (1.9 GB) | 2× más rápido, F1 más bajo y algún bucle de repetición (ver evals). |
-| Texto | `qwen2.5:3b` (1.9 GB) | Verificado: funciona y sigue el esquema. |
+| Vision | `qwen3-vl:4b-instruct` (3.3 GB) | `qwen2.5vl:3b` exists but does not load on **Ollama 0.40.x** (`unknown model architecture: 'qwen25vl'`). `qwen3-vl:4b-instruct` is its successor with similar RAM. |
+| Vision (low RAM) | `qwen3-vl:2b-instruct` (1.9 GB) | 2× faster, lower F1, more repetition loops (see evals). |
+| Text | `qwen2.5:3b` (1.9 GB) | Follows the schema reliably. |
 
-Se usan las variantes `-instruct` porque las `-thinking` generan razonamiento largo
-antes del JSON. Todo se configura con `VISION_MODEL` y `TEXT_MODEL`.
+The `-instruct` variants are used because `-thinking` ones emit long reasoning
+before the JSON. Both are configurable with `VISION_MODEL` and `TEXT_MODEL`.
 
-## Resultados de evals
+## Evals
 
-Medidos en un Mac M4 de 16 GB con Ollama 0.40.19 (`make eval`):
+Measured on a 16 GB M4 Mac with Ollama 0.40.19. The main benchmark uses real
+photos from **Open Images V7** (CC BY 2.0 images, CC BY 4.0 annotations), scored
+only on human-verified labels; see [`evals/README.md`](evals/README.md) for the
+protocol.
 
-| Modelo visión | Dataset | Fotos | Precisión | Recall | F1 | p50 | p95 | tok/s |
+| Vision model | Dataset | Photos | Precision | Recall | F1 | p50 | p95 | tok/s |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `qwen3-vl:4b-instruct` | sintético | 6 | 0.889 | 0.828 | **0.857** | 13.4 s | 16.2 s | 20.6 |
-| `qwen3-vl:2b-instruct` | sintético | 5¹ | 0.714 | 0.682 | 0.698 | 6.4 s | 7.9 s | 45.2 |
-| `qwen3-vl:4b-instruct` | **tus fotos** | _pendiente_ | _—_ | _—_ | _—_ | _—_ | _—_ | _—_ |
+| `qwen3-vl:4b-instruct` | Open Images (real) | 85 | 0.958 | 0.653 | **0.777** | 8.7 s | 12.2 s | 33.0 |
+| `qwen3-vl:2b-instruct` | Open Images (real) | 85 | 0.945 | 0.595 | 0.730 | 5.3 s | 8.5 s | 60.9 |
+| `qwen3-vl:4b-instruct` | synthetic | 6 | 0.852 | 0.793 | 0.821 | 9.8 s | 11.1 s | 33.0 |
+| `qwen3-vl:2b-instruct` | synthetic | 6 | 0.731 | 0.655 | 0.691 | 6.0 s | 6.7 s | 60.7 |
 
-| Modelo texto | Recetas | `missing` consistente (antes → después) | Respeta tiempo/dieta (antes → después) |
+Both models are precise but miss about a third of the verified items; recall is
+what the fine-tuning targets. Out-of-vocabulary predictions (1.1–1.8 per photo)
+are not scored.
+
+| Text model | Recipes | `missing` consistent (before → after) | Respects time/diet (before → after) |
 |---|---:|---|---|
-| `qwen2.5:3b` | 18 | 0 % → **100 %** | 100 % → **100 %** |
+| `qwen2.5:3b` | 18 | 16.7 % → **100 %** | 100 % → **100 %** |
 
-¹ Una de las 6 fotos produjo JSON truncado: el modelo de 2B entró en un bucle de
-repetición hasta `num_predict`.
+## Fine-tuning
 
-> ⚠️ El dataset sintético son ilustraciones dibujadas con Pillow, sin copyright,
-> para probar el pipeline. Es más fácil que una foto real. Para tener números
-> honestos, pon tus fotos en `evals/dataset/photos/` y ejecuta `make eval`
-> (instrucciones en [`evals/README.md`](evals/README.md)).
+`training/` contains a LoRA pipeline for the vision model that runs on Apple
+Silicon (PyTorch MPS):
 
-## Quickstart local
+1. `make data` downloads a CC BY subset of Open Images: an eval split
+   (validation) and a training pool (test split), never mixed.
+2. `make sft` builds the training set by corrected self-distillation: the base
+   model labels the pool through the production pipeline, and its answers are
+   fixed only where Open Images has verified labels (hallucinations removed,
+   omissions added, everything unverifiable kept).
+3. `make train` fine-tunes the language model with LoRA (r=16), loss on the
+   assistant tokens only, with the exact production prompts.
+4. `make export` merges the adapter, converts to GGUF (Q4_K_M text + f16 vision
+   projector) and creates the model in Ollama.
+5. `make eval-ft` measures it on the same eval split.
 
-Requisitos: Docker y, para el modo real, Ollama.
+## Local quickstart
+
+Requirements: Docker and, for real inference, Ollama.
 
 ```bash
-cp .env.example .env     # opcional: los defaults ya funcionan en local
-make dev-mock            # todo en Docker, sin Ollama → http://localhost:3000
-make models && make dev  # con tu Ollama del Mac (host.docker.internal)
+cp .env.example .env     # optional, defaults work locally
+make dev-mock            # everything in Docker, no Ollama → http://localhost:3000
+make models && make dev  # with the host Ollama (host.docker.internal)
 ```
 
-Otros comandos:
-
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `make doctor` | Diagnóstico ✓/✗ de Ollama, modelos, Docker, puertos y Tailscale |
-| `make test` | Ruff, mypy y pytest del backend, más lint y typecheck del front |
-| `make e2e` | Playwright (requiere `make dev-mock` corriendo) |
-| `make eval` / `make eval MODEL=…` | Evals con Ollama local |
-| `make logs` / `make down` | Logs y apagado del entorno local |
-| `make screenshots` | Regenera `docs/screenshots/` |
+| `make doctor` | Checks Ollama, models, Docker, ports and Tailscale |
+| `make test` | Backend ruff, mypy and pytest; frontend lint and typecheck |
+| `make e2e` | Playwright (needs `make dev-mock`) |
+| `make eval` / `make eval-real` | Evals on the synthetic set / on Open Images |
+| `make snapshot` | Refresh the `/evals` fallback copy |
+| `make screenshots` | Regenerate `docs/screenshots/` |
+| `make help` | Every target |
 
-API local: <http://localhost:8000/docs> · `GET /api/health` · `POST /api/analyze` ·
+Local API: <http://localhost:8000/docs> · `GET /api/health` · `POST /api/analyze` ·
 `POST /api/recipes` · `GET /api/demo` · `GET /api/evals` · `GET /api/queue`.
 
-## Idiomas (es / en)
+## Languages
 
-El front está en **español e inglés** con rutas por idioma: `/es/...` y `/en/...`.
+The frontend is in Spanish and English with per-locale routes (`/es/...`, `/en/...`).
 
-- `src/proxy.ts` redirige las rutas sin idioma (`/`, `/app`) usando la cookie
-  `NEXT_LOCALE` (la elección del selector ES/EN del header), luego `Accept-Language`
-  y, por defecto, español.
-- Diccionarios tipados en `src/i18n/dictionaries/{es,en}.ts`: `en` debe tener la
-  misma forma que `es`, o TypeScript falla. Se cargan en el servidor con
-  `getDictionary(lang)` y llegan al cliente con `I18nProvider` / `useI18n()`.
-- Todas las páginas se prerenderizan para ambos idiomas (`generateStaticParams`),
-  con `<html lang>`, metadatos, `hreflang`, imagen OG y sitemap por idioma.
-- Los errores de la API se traducen en el cliente por código HTTP (el `detail` del
-  backend sigue en español).
-- **Limitación:** los prompts, la normalización y las reglas de dieta del backend
-  están en español, así que los ingredientes detectados y las recetas generadas
-  salen en español también en `/en`. La UI lo avisa.
+- `src/proxy.ts` redirects unprefixed routes using the `NEXT_LOCALE` cookie (set by
+  the header switcher), then `Accept-Language`, then Spanish.
+- Typed dictionaries in `src/i18n/dictionaries/{es,en}.ts`; `en` must match the
+  shape of `es` or TypeScript fails.
+- Every page is prerendered for both locales with `<html lang>`, metadata,
+  `hreflang`, OG image and sitemap entries.
+- API errors are localized on the client by HTTP status.
+- **Limitation:** prompts, normalization and diet rules are Spanish, so detected
+  ingredients and generated recipes are Spanish on `/en` too. The UI says so.
 
-## Despliegue
+## Deployment
 
-- **Frontend → Vercel**: Root Directory `frontend`, variable `NEXT_PUBLIC_API_URL`.
-- **API + Redis → Dokploy** (`docker-compose.yml`): Compose desde GitHub, variables
-  de entorno, dominio hacia el servicio `api`, puerto 8000.
-- **Mac ↔ VPS → Tailscale**: Tailscale en el host del VPS y
-  `OLLAMA_URL=http://<IP 100.x del Mac>:11434`. Una ACL deja que solo el VPS llegue
-  al puerto 11434.
+- **Frontend → Vercel**, root directory `frontend`.
+- **API + Redis → Dokploy** (`docker-compose.yml`) from GitHub, domain on service
+  `api`, port 8000.
+- **Mac ↔ VPS → Tailscale**: the VPS joins the tailnet and the Mac exposes Ollama
+  to tailnet peers only with `tailscale serve`.
 
-Guías paso a paso: [`docs/dokploy.md`](docs/dokploy.md) y [`docs/mac-setup.md`](docs/mac-setup.md).
+Step by step: [`docs/deployment.md`](docs/deployment.md) and [`docs/mac-setup.md`](docs/mac-setup.md).
 
-## Estructura
+## Layout
 
 ```
-backend/    FastAPI · app/{llm,services} · tests/ (60 tests, sin Ollama) · Dockerfile multi-stage
+backend/    FastAPI · app/{llm,services} · tests/ (no Ollama needed) · multi-stage Dockerfile
 frontend/   Next.js 16 App Router · Tailwind 4 · Radix · Framer Motion · e2e/ (Playwright)
-evals/      dataset/ (sintético + tus fotos) · run_eval.py · results/
-docs/       arquitectura, setup del Mac, Dokploy, capturas
+evals/      datasets · run_eval.py · results/
+training/   Open Images prep · SFT builder · LoRA training · GGUF export
+docs/       architecture, Mac setup, deployment, screenshots
 scripts/    doctor.sh · setup-mac.sh
-docker-compose.yml       producción (api + redis)
-docker-compose.dev.yml   local (api + redis + frontend con hot reload)
+docker-compose.yml       production (api + redis)
+docker-compose.dev.yml   local (api + redis + frontend with hot reload)
 ```
 
-## Limitaciones honestas
+## Limitations
 
-- **El Mac debe estar encendido** y conectado a Tailscale. Si se duerme, la app
-  pasa a modo demo.
-- **Capacidad mínima.** Una inferencia a la vez, de 10 a 30 s cada una. Con más
-  de 3 personas esperando, la API responde 429. Es un portafolio, no un SaaS.
-- **Los modelos pequeños se equivocan:** confunden alimentos parecidos, omiten
-  cosas al fondo y a veces inventan. Por eso la lista es editable, los ítems de
-  confianza baja se marcan y la validación de recetas no depende del LLM.
-- **La validación de dieta detecta lo evidente** (pollo en una receta vegetariana,
-  pasta en una sin gluten) por listas de palabras. No sustituye leer las etiquetas
-  si tienes una alergia.
-- **Los evals de visión actuales son sintéticos.** Los números con fotos reales
-  serán más bajos.
-- **La cola vive en memoria:** reiniciar la API la vacía y no escala
-  horizontalmente sin moverla a Redis.
+- **The Mac must be on** and connected to Tailscale. If it sleeps, the site falls
+  back to demo mode.
+- **Minimal capacity.** One inference at a time, 10–30 s each; beyond three
+  waiting users the API returns 429. It is a portfolio project, not a SaaS.
+- **Small models make mistakes**: they confuse similar foods, miss items in the
+  back and sometimes invent. That is why the list is editable, low-confidence items
+  are flagged and recipe validation does not depend on the LLM.
+- **Diet validation catches the obvious** (chicken in a vegetarian recipe, pasta
+  in a gluten-free one) with word lists. It is no substitute for reading labels
+  when allergies are involved.
+- **The queue is in memory**: restarting the API clears it, and it does not scale
+  horizontally without moving it to Redis.
 
-## Calidad
+## Quality
 
-- Backend: 60 tests con pytest (normalización, validación, archivos inválidos y
-  enormes, rate limit, cola llena → 429, LLM caído → 503 con `demo_available`,
-  cliente Ollama con `MockTransport`), Ruff y mypy en modo `strict`.
-- Frontend: ESLint, TypeScript, build estático y e2e de Playwright en escritorio y
-  móvil (flujo completo en modo mock, demo, 404 y pruebas de i18n: redirección por
-  `Accept-Language`, selector de idioma y flujo en inglés).
-- CI en GitHub Actions: `.github/workflows/ci.yml`.
-- Accesibilidad: foco visible, navegación por teclado (combobox con flechas,
-  stepper, sheet), `aria-*`, `prefers-reduced-motion`, contraste AA en ambos temas.
+- Backend: pytest suite (normalization, validation, invalid and oversized files,
+  rate limit, full queue → 429, LLM down → 503 with `demo_available`, Ollama client
+  with `MockTransport`), ruff and mypy `strict`.
+- Frontend: ESLint, TypeScript, static build and Playwright e2e on desktop and
+  mobile (full flow in mock mode, demo, 404, i18n redirects and switcher).
+- CI: `.github/workflows/ci.yml`.
+- Accessibility: visible focus, keyboard navigation, `aria-*`,
+  `prefers-reduced-motion`, AA contrast in both themes.
+
+## Data and licenses
+
+Open Images V7 images are CC BY 2.0 (per-image attribution in
+`evals/dataset/openimages/ATTRIBUTION.csv`, generated by `make data`); annotations
+are CC BY 4.0 by Google. The images are not stored in this repository.
