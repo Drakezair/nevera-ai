@@ -121,14 +121,16 @@ protocol.
 
 | Vision model | Dataset | Photos | Precision | Recall | F1 | p50 | p95 | tok/s |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `qwen3-vl:4b-instruct` | Open Images (real) | 85 | 0.958 | 0.653 | **0.777** | 8.7 s | 12.2 s | 33.0 |
+| `nevera-vision:4b` (fine-tuned) | Open Images (real) | 85 | **0.969** | **0.723** | **0.828** | 6.7 s | 8.1 s | 32.7 |
+| `qwen3-vl:4b-instruct` | Open Images (real) | 85 | 0.958 | 0.653 | 0.777 | 8.7 s | 12.2 s | 33.0 |
 | `qwen3-vl:2b-instruct` | Open Images (real) | 85 | 0.945 | 0.595 | 0.730 | 5.3 s | 8.5 s | 60.9 |
+| `nevera-vision:4b` (fine-tuned) | synthetic | 6 | 0.815 | 0.759 | 0.786 | 8.3 s | 9.5 s | 27.2 |
 | `qwen3-vl:4b-instruct` | synthetic | 6 | 0.852 | 0.793 | 0.821 | 9.8 s | 11.1 s | 33.0 |
 | `qwen3-vl:2b-instruct` | synthetic | 6 | 0.731 | 0.655 | 0.691 | 6.0 s | 6.7 s | 60.7 |
 
-Both models are precise but miss about a third of the verified items; recall is
-what the fine-tuning targets. Out-of-vocabulary predictions (1.1–1.8 per photo)
-are not scored.
+The base models are precise but miss about a third of the verified items; the
+fine-tuned model recovers part of that (recall 0.653 → 0.723) without losing
+precision. Out-of-vocabulary predictions (0.8–1.8 per photo) are not scored.
 
 | Text model | Recipes | `missing` consistent (before → after) | Respects time/diet (before → after) |
 |---|---:|---|---|
@@ -152,6 +154,20 @@ but misses about a third of the verified ingredients.
 | 3. LoRA training (r=16, language model only, loss on the answer tokens) | Kaggle or Colab GPU | same notebook |
 | 4. Merge, convert to GGUF (Q4_K_M text + f16 vision projector), publish | Kaggle or Colab | same notebook |
 | 5. Pull the GGUF into Ollama and score it on the same 85 photos | Mac | `make pull-model eval-ft hf-cards` |
+
+**Result.** 578 training photos, 62 min on one free Kaggle T4, validation loss
+0.744 → 0.104. On the 85 held-out real photos, served as Q4_K_M through Ollama:
+
+| | Precision | Recall | F1 | Failed | Out-of-vocabulary / photo | p50 |
+|---|---:|---:|---:|---:|---:|---:|
+| `qwen3-vl:4b-instruct` | 0.958 | 0.653 | 0.777 | 0 | 1.09 | 8.7 s |
+| `nevera-vision:4b` | **0.969** | **0.723** | **0.828** | 0 | 0.82 | **6.7 s** |
+
+Recall rises 7 points and precision holds; answers are also shorter, so it is
+faster. It names slightly fewer foods outside the 34 scored classes, and on the
+6 synthetic fridge photos it is a little behind the base model (F1 0.786 vs.
+0.821, a difference of one or two items), so a larger, more varied training set is
+the obvious next step.
 
 Each notebook stage saves to the Hub (teacher answers every 50 photos, then the `sft`
 config, the adapter, the GGUF), so a dropped session resumes where it stopped. The

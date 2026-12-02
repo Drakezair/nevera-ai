@@ -146,7 +146,10 @@ def results_table() -> str:
     if (FT_VISION, "openimages") not in runs:
         return "Pending: the GGUF is scored with Ollama after export."
     lines = [
-        "Open Images benchmark, 85 real photos, served with Ollama (Q4_K_M) on an M4 Mac:",
+        (
+            "Served with Ollama (Q4_K_M) on a 16 GB M4 Mac. `openimages`: 85 real photos; "
+            "`synthetic`: 6 generated fridge photos."
+        ),
         "",
         "| Model | Dataset | Precision | Recall | F1 | Failed | Out-of-vocabulary / photo | p50 |",
         "|---|---|---:|---:|---:|---:|---:|---:|",

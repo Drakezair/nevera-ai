@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-02T17:56:22+00:00",
+  "mode": "ollama",
+  "vision_model": "nevera-vision:4b",
+  "text_model": "qwen2.5:3b",
+  "image_max_side": 768,
+  "synthetic": true,
+  "dataset": "synthetic",
+  "vision": {
+    "dataset": "evals/dataset/synthetic",
+    "images": 6,
+    "errors": 0,
+    "precision": 0.815,
+    "recall": 0.759,
+    "f1": 0.786,
+    "macro_f1": 0.758,
+    "latency_ms": {
+      "p50": 8263.4,
+      "p95": 9525.8
+    },
+    "tokens_per_second": 27.2,
+    "per_image": [
+      {
+        "image": "sintetica-01.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 7763,
+        "predicted": [
+          "tomate",
+          "huevo",
+          "queso",
+          "leche"
+        ],
+        "expected": [
+          "huevo",
+          "leche",
+          "tomate",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": []
+      },
+      {
+        "image": "sintetica-02.jpg",
+        "precision": 0.5,
+        "recall": 0.4,
+        "f1": 0.444,
+        "latency_ms": 8182,
+        "predicted": [
+          "yogur",
+          "manteca",
+          "huevo",
+          "zanahoria"
+        ],
+        "expected": [
+          "limón",
+          "zanahoria",
+          "yogur",
+          "lechuga",
+          "mantequilla"
+        ],
+        "false_positives": [
+          "manteca",
+          "huevo"
+        ],
+        "false_negatives": [
+          "limón",
+          "lechuga",
+          "mantequilla"
+        ]
+      },
+      {
+        "image": "sintetica-03.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8588,
+        "predicted": [
+          "zanahoria",
+          "manzana",
+          "leche",
+          "queso",
+          "huevo",
+          "tomate"
+        ],
+        "expected": [
+          "manzana",
+          "leche",
+          "huevo",
+          "zanahoria",
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": []
+      },
+      {
+        "image": "sintetica-04.jpg",
+        "precision": 0.333,
+        "recall": 0.333,
+        "f1": 0.333,
+        "latency_ms": 7155,
+        "predicted": [
+          "tomate",
+          "huevo",
+          "cebolla"
+        ],
+        "expected": [
+          "lechuga",
+          "tomate",
+          "limón"
+        ],
+        "false_positives": [
+          "huevo",
+          "cebolla"
+        ],
+        "false_negatives": [
+          "lechuga",
+          "limón"
+        ]
+      },
+      {
+        "image": "sintetica-05.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 8345,
+        "predicted": [
+          "manzana",
+          "huevo",
+          "yogur",
+          "mantequilla"
+        ],
+        "expected": [
+          "yogur",
+          "manzana",
+          "mantequilla",
+          "huevo"
+        ],
+        "false_positives": [],
+        "false_negatives": []
+      },
+      {
+        "image": "sintetica-06.jpg",
+        "precision": 0.833,
+        "recall": 0.714,
+        "f1": 0.769,
+        "latency_ms": 9838,
+        "predicted": [
+          "zanahoria",
+          "huevo",
+          "tomate",
+          "leche",
+          "queso",
+          "cebolla"
+        ],
+        "expected": [
+          "queso",
+          "leche",
+          "zanahoria",
+          "limón",
+          "lechuga",
+          "tomate",
+          "huevo"
+        ],
+        "false_positives": [
+          "cebolla"
+        ],
+        "false_negatives": [
+          "limón",
+          "lechuga"
+        ]
+      }
+    ]
+  }
+}
