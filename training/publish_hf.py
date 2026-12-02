@@ -75,7 +75,7 @@ def render_dataset_card(repo: str) -> None:
         "vocabulary": ", ".join(sorted(vocabulary)),
         "vocabulary_size": len(vocabulary),
         "teacher": stats["teacher"] if stats else "Qwen/Qwen3-VL-4B-Instruct",
-        "stats": json.dumps(stats, indent=2)
+        "stats": teacher_table(stats)
         if stats
         else "Pending: produced by the fine-tuning notebook.",
     }
@@ -164,6 +164,108 @@ def results_table() -> str:
     return "\n".join(lines)
 
 
+def hub_text(repo: str, path: str, repo_type: str = "model") -> str | None:
+    try:
+        return Path(hf_hub_download(repo, path, repo_type=repo_type)).read_text(
+            encoding="utf-8"
+        )
+    except EntryNotFoundError:
+        return None
+
+
+def hyperparameters_table(summary: dict[str, Any]) -> str:
+    rows = [
+        (
+            "LoRA rank / alpha / dropout",
+            f"{summary['rank']} / {summary['alpha']} / 0.05",
+        ),
+        (
+            "Target modules",
+            "q, k, v, o, gate, up, down projections of the language model",
+        ),
+        ("Trainable parameters", f"{summary['trainable_params'] / 1e6:.1f} M"),
+        ("Train / validation photos", f"{summary['train']} / {summary['val']}"),
+        ("Epochs / optimizer steps", f"{summary['epochs']:g} / {summary['steps']}"),
+        ("Batch", f"1 photo × {summary['grad_accum']} gradient accumulation"),
+        (
+            "Optimizer",
+            f"AdamW, lr {summary['lr']:g}, 5% warmup, cosine decay, gradient clipping 1.0",
+        ),
+        ("Image size", f"up to {summary['max_pixels']:,} pixels (768 × 768)"),
+        (
+            "Precision",
+            "fp16 with fp32 LoRA weights" if "T4" in summary["device"] else "bf16",
+        ),
+        ("Hardware", f"1 × {summary['device']} (Kaggle, free tier)"),
+        ("Training time", f"{summary['minutes']:.0f} min"),
+    ]
+    return "\n".join(
+        [
+            "| Hyperparameter | Value |",
+            "|---|---|",
+            *(f"| {k} | {v} |" for k, v in rows),
+        ]
+    )
+
+
+def checkpoints_table(log: str) -> str:
+    rows = [r for r in map(json.loads, log.splitlines()) if "val_loss" in r]
+    return "\n".join(
+        [
+            "| Step | Train loss | Validation loss |",
+            "|---:|---:|---:|",
+            *(
+                f"| {r['step']} | {r.get('train_loss', '—')} | {r['val_loss']}"
+                f"{' (best)' if r is min(rows, key=lambda x: x['val_loss']) else ''} |"
+                for r in rows
+            ),
+        ]
+    )
+
+
+def teacher_table(stats: dict[str, Any]) -> str:
+    keys = [
+        ("images", "Photos used"),
+        ("invalid", "Invalid JSON, skipped"),
+        ("kept_verified", "Verified items kept"),
+        ("kept_unverifiable", "Unverifiable items kept"),
+        ("removed_hallucination", "Hallucinations removed"),
+        ("added_missed", "Missed items added"),
+    ]
+    return "\n".join(
+        [
+            (
+                f"Corrections applied to the teacher answers ({stats['teacher']}, greedy, "
+                f"`repetition_penalty` {stats['repeat_penalty']}):"
+            ),
+            "",
+            "| | Train | Validation |",
+            "|---|---:|---:|",
+            *(
+                f"| {label} | {stats['train'][k]} | {stats['validation'][k]} |"
+                for k, label in keys
+            ),
+        ]
+    )
+
+
+def files_table(api: HfApi, repo: str) -> str:
+    rows = ["| File | Size | Contents |", "|---|---:|---|"]
+    for f in api.list_repo_tree(repo):
+        if f.path in ("README.md", ".gitattributes"):
+            continue
+        size = getattr(f, "size", 0) or 0
+        if f.path.startswith("mmproj"):
+            what = "Vision encoder and projector, f16"
+        elif f.path.endswith(".gguf"):
+            what = "Language model with the merged LoRA, Q4_K_M"
+        else:
+            what = "Ollama recipe: both GGUF files, renderer and parser"
+        human = f"{size / 1e9:.2f} GB" if size > 1e8 else f"{size / 1e3:.1f} kB"
+        rows.append(f"| `{f.path}` | {human} | {what} |")
+    return "\n".join(rows)
+
+
 def publish_cards(user: str) -> None:
     api = HfApi()
     dataset, adapter, gguf = (
@@ -171,44 +273,45 @@ def publish_cards(user: str) -> None:
         f"{user}/nevera-vision-4b-lora",
         f"{user}/nevera-vision-4b-GGUF",
     )
-    try:
-        summary = Path(hf_hub_download(adapter, "training/summary.json")).read_text(
-            encoding="utf-8"
-        )
-    except EntryNotFoundError:
-        summary = "Pending."
-    text = (CARDS / "model.md").read_text(encoding="utf-8")
+    pending = "Pending."
+    summary_text = hub_text(adapter, "training/summary.json")
+    summary = json.loads(summary_text) if summary_text else None
+    log = hub_text(adapter, "training/log.jsonl")
+    stats_text = hub_text(dataset, "sft_stats.json", "dataset")
     values = {
         "dataset": dataset,
         "adapter": adapter,
         "gguf": gguf,
-        "summary": summary.strip(),
+        "trainable": f"{summary['trainable_params'] / 1e6:.1f} M"
+        if summary
+        else pending,
+        "hyperparameters": hyperparameters_table(summary) if summary else pending,
+        "checkpoints": checkpoints_table(log) if log else pending,
+        "teacher_stats": teacher_table(json.loads(stats_text)) if stats_text else "",
         "results": results_table(),
     }
-    for k, v in values.items():
-        text = text.replace("{{" + k + "}}", v)
+
+    def render(name: str, extra: dict[str, str] | None = None) -> bytes:
+        text = (CARDS / name).read_text(encoding="utf-8")
+        for k, v in {**values, **(extra or {})}.items():
+            text = text.replace("{{" + k + "}}", v)
+        return text.encode()
+
     api.upload_file(
         repo_id=adapter,
-        path_or_fileobj=text.encode(),
+        path_or_fileobj=render("model.md"),
         path_in_repo="README.md",
         commit_message="Update model card",
     )
+    print(f"✓ https://huggingface.co/{adapter}")
     if api.repo_exists(gguf):
-        gguf_text = text.replace("library_name: peft", "library_name: gguf").replace(
-            "# Nevera AI vision · Qwen3-VL-4B LoRA",
-            "# Nevera AI vision · Qwen3-VL-4B GGUF",
-        )
-        gguf_text = gguf_text.replace(
-            "![Loss curve](training/loss.png)",
-            f"![Loss curve](https://huggingface.co/{adapter}/resolve/main/training/loss.png)",
-        )
         api.upload_file(
             repo_id=gguf,
-            path_or_fileobj=gguf_text.encode(),
+            path_or_fileobj=render("gguf.md", {"files": files_table(api, gguf)}),
             path_in_repo="README.md",
             commit_message="Update model card",
         )
-    print(f"✓ https://huggingface.co/{adapter}")
+        print(f"✓ https://huggingface.co/{gguf}")
 
 
 def main() -> None:

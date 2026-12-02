@@ -6,7 +6,9 @@ and fine-tune the vision model behind [Nevera AI](https://neveraai.ownlab.cloud)
 
 Code: <https://github.com/Drakezair/nevera-ai> ·
 Notebook: [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/Drakezair/nevera-ai/blob/main/training/finetune.ipynb) · [Open in Colab](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/finetune.ipynb) ·
-Model: [luisandrademe/nevera-vision-4b-lora](https://huggingface.co/luisandrademe/nevera-vision-4b-lora)
+Adapter: [luisandrademe/nevera-vision-4b-lora](https://huggingface.co/luisandrademe/nevera-vision-4b-lora) ·
+GGUF: [luisandrademe/nevera-vision-4b-GGUF](https://huggingface.co/luisandrademe/nevera-vision-4b-GGUF) ·
+Benchmark results: [neveraai.ownlab.cloud/evals](https://neveraai.ownlab.cloud/evals)
 
 ## Configs
 
@@ -65,11 +67,9 @@ Training only on the 34-class labels would teach the model to stop naming everyt
 else; correcting its own answers keeps its vocabulary and style while fixing
 verifiable mistakes. The raw teacher answers are in `teacher/`.
 
-Correction counts (`sft_stats.json`; `invalid` answers were not valid JSON and were skipped):
-
-```json
 {{stats}}
-```
+
+Raw counts: [`sft_stats.json`](sft_stats.json).
 
 ## Vocabulary
 
