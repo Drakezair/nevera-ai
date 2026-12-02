@@ -136,20 +136,35 @@ are not scored.
 
 ## Fine-tuning
 
-`training/` contains a LoRA pipeline for the vision model that runs on Apple
-Silicon (PyTorch MPS):
+LoRA fine-tuning of the vision model, aimed at recall: the base model is precise
+but misses about a third of the verified ingredients.
 
-1. `make data` downloads a CC BY subset of Open Images: an eval split
-   (validation) and a training pool (test split), never mixed.
-2. `make sft` builds the training set by corrected self-distillation: the base
-   model labels the pool through the production pipeline, and its answers are
-   fixed only where Open Images has verified labels (hallucinations removed,
-   omissions added, everything unverifiable kept).
-3. `make train` fine-tunes the language model with LoRA (r=16), loss on the
-   assistant tokens only, with the exact production prompts.
-4. `make export` merges the adapter, converts to GGUF (Q4_K_M text + f16 vision
-   projector) and creates the model in Ollama.
-5. `make eval-ft` measures it on the same eval split.
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/colab.ipynb)
+· Dataset: [luisandrademe/nevera-ingredients](https://huggingface.co/datasets/luisandrademe/nevera-ingredients)
+· Adapter: [luisandrademe/nevera-vision-4b-lora](https://huggingface.co/luisandrademe/nevera-vision-4b-lora)
+· GGUF: [luisandrademe/nevera-vision-4b-GGUF](https://huggingface.co/luisandrademe/nevera-vision-4b-GGUF)
+
+| Step | Where | Command |
+|---|---|---|
+| 1. Download a CC BY subset of Open Images: eval set (validation split) and training pool (test split) | Mac | `make data` |
+| 2. Build training targets by corrected self-distillation (below) | Mac, Ollama | `make sft` |
+| 3. Publish the dataset | Mac | `make hf-dataset` |
+| 4. Train LoRA (r=16, language model only, loss on the answer tokens) | Colab T4 | [`training/colab.ipynb`](training/colab.ipynb) |
+| 5. Merge, convert to GGUF (Q4_K_M text + f16 vision projector), create in Ollama | Mac | `make adapter-pull export` |
+| 6. Evaluate on the same 85 photos and publish the GGUF | Mac | `make eval-ft hf-gguf` |
+
+**Training targets.** The base model labels each training photo through the
+production pipeline, and its answer is corrected only where Open Images has
+human-verified labels: verified-absent items are removed, verified items it missed
+are added, and everything it cannot be checked on (classes outside the 34-class
+vocabulary or never verified for that photo) is kept. Training on the 34-class
+labels alone would teach the model to stop naming everything else.
+
+**Why this split of work.** The targets must come from the exact production
+setup (same Ollama build, quantization, prompt and sampling), so step 2 runs on the
+Mac. Training needs a CUDA GPU, so it runs on Colab. Ollama on macOS cannot load a
+Qwen3-VL fine-tune from safetensors, so step 5 rebuilds the same two-file GGUF layout
+as the official model.
 
 ## Local quickstart
 

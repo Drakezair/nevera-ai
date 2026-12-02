@@ -12,3 +12,5 @@ numpy
 sentencepiece
 protobuf
 safetensors
+datasets
+huggingface_hub

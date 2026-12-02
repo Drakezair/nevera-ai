@@ -6,7 +6,7 @@ PY := backend/.venv/bin/python
 
 .DEFAULT_GOAL := help
 .PHONY: help dev dev-mock down logs ps test lint typecheck e2e screenshots eval eval-mock doctor models setup-mac venv prod-build prod-up \
-	train-venv data eval-real sft train export eval-ft snapshot
+	train-venv data eval-real sft train export eval-ft snapshot hf-dataset adapter-pull hf-gguf
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -55,6 +55,11 @@ eval-mock: ## Run evals in mock mode
 TPY := training/.venv/bin/python
 BASE_HF ?= training/data/models/qwen3-vl-4b-instruct
 FT_NAME ?= nevera-vision:4b
+HF_USER ?= luisandrademe
+HF_DATASET ?= $(HF_USER)/nevera-ingredients
+HF_ADAPTER ?= $(HF_USER)/nevera-vision-4b-lora
+HF_GGUF ?= $(HF_USER)/nevera-vision-4b-GGUF
+ADAPTER ?= training/runs/lora/adapter
 
 train-venv: ## Create the training venv (PyTorch, transformers, PEFT)
 	cd training && uv venv -p 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
@@ -76,8 +81,17 @@ train: ## LoRA fine-tune Qwen3-VL on Apple Silicon
 	@test -d $(BASE_HF) || uvx --from huggingface_hub hf download Qwen/Qwen3-VL-4B-Instruct --local-dir $(BASE_HF)
 	$(TPY) training/train_lora.py --model $(BASE_HF)
 
+hf-dataset: ## Publish the dataset to the Hugging Face Hub
+	$(TPY) training/publish_hf.py dataset --repo $(HF_DATASET)
+
+adapter-pull: ## Download the adapter trained on Colab
+	training/.venv/bin/hf download $(HF_ADAPTER) --local-dir $(ADAPTER)
+
 export: ## Merge LoRA, convert to GGUF Q4_K_M and create $(FT_NAME) in Ollama
-	training/export_ollama.sh $(BASE_HF) training/runs/lora/adapter $(FT_NAME)
+	training/export_ollama.sh $(BASE_HF) $(ADAPTER) $(FT_NAME)
+
+hf-gguf: ## Publish the exported GGUF and Modelfile to the Hub
+	$(TPY) training/publish_hf.py gguf --repo $(HF_GGUF) --export training/runs/export/$(subst :,_,$(FT_NAME))
 
 eval-ft: ## Evaluate the fine-tuned model on real photos
 	$(PY) evals/run_eval.py --dataset evals/dataset/openimages --skip-recipes --model $(FT_NAME)
