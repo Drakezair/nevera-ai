@@ -1,0 +1,80 @@
+# Production stack for Dokploy. Domain and TLS are configured in Dokploy (service "api", port 8000).
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      LLM_MODE: ${LLM_MODE:-ollama}
+      OLLAMA_URL: ${OLLAMA_URL:?set OLLAMA_URL to the Mac Tailscale address}
+      VISION_MODEL: ${VISION_MODEL:-qwen3-vl:4b-instruct}
+      TEXT_MODEL: ${TEXT_MODEL:-qwen2.5:3b}
+      KEEP_ALIVE: ${KEEP_ALIVE:-30m}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS to the frontend origin}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
+      IMAGE_MAX_SIDE: ${IMAGE_MAX_SIDE:-768}
+      MAX_CONCURRENT: ${MAX_CONCURRENT:-1}
+      MAX_QUEUE: ${MAX_QUEUE:-3}
+      RATE_LIMIT_PER_HOUR: ${RATE_LIMIT_PER_HOUR:-20}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      REQUEST_TIMEOUT_S: ${REQUEST_TIMEOUT_S:-120}
+      REDIS_URL: redis://redis:6379/0
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 96M
+
+  # Optional Tailscale sidecar when it cannot run on the host: docker compose --profile tailscale up -d
+  tailscale:
+    profiles: ["tailscale"]
+    image: tailscale/tailscale:stable
+    hostname: nevera-api
+    restart: unless-stopped
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_EXTRA_ARGS: --advertise-tags=tag:nevera-vps
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add: [NET_ADMIN, SYS_MODULE]
+
+volumes:
+  redis-data:
+  tailscale-state:

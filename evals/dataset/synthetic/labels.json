@@ -1,0 +1,43 @@
+{
+  "sintetica-01.jpg": [
+    "huevo",
+    "leche",
+    "tomate",
+    "queso"
+  ],
+  "sintetica-02.jpg": [
+    "limón",
+    "zanahoria",
+    "yogur",
+    "lechuga",
+    "mantequilla"
+  ],
+  "sintetica-03.jpg": [
+    "manzana",
+    "leche",
+    "huevo",
+    "zanahoria",
+    "queso",
+    "tomate"
+  ],
+  "sintetica-04.jpg": [
+    "lechuga",
+    "tomate",
+    "limón"
+  ],
+  "sintetica-05.jpg": [
+    "yogur",
+    "manzana",
+    "mantequilla",
+    "huevo"
+  ],
+  "sintetica-06.jpg": [
+    "queso",
+    "leche",
+    "zanahoria",
+    "limón",
+    "lechuga",
+    "tomate",
+    "huevo"
+  ]
+}

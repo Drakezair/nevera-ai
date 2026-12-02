@@ -1,0 +1,284 @@
+{
+  "ingredients": [
+    {
+      "name": "huevo",
+      "quantity": "6",
+      "confidence": "alta"
+    },
+    {
+      "name": "leche",
+      "quantity": "1 litro",
+      "confidence": "alta"
+    },
+    {
+      "name": "tomate",
+      "quantity": "4",
+      "confidence": "alta"
+    },
+    {
+      "name": "queso",
+      "quantity": "1 bloque",
+      "confidence": "media"
+    },
+    {
+      "name": "cebolla",
+      "quantity": "2",
+      "confidence": "alta"
+    },
+    {
+      "name": "espinaca",
+      "quantity": "1 bolsa",
+      "confidence": "media"
+    },
+    {
+      "name": "limón",
+      "quantity": "3",
+      "confidence": "alta"
+    },
+    {
+      "name": "yogur",
+      "quantity": "2",
+      "confidence": "media"
+    },
+    {
+      "name": "pimiento rojo",
+      "quantity": "1",
+      "confidence": "baja"
+    },
+    {
+      "name": "zanahoria",
+      "quantity": "5",
+      "confidence": "alta"
+    }
+  ],
+  "prefs": {
+    "diet": "ninguna",
+    "max_minutes": 40,
+    "servings": 2
+  },
+  "recipes": {
+    "recipes": [
+      {
+        "title": "Huevos revueltos con tomate y queso",
+        "description": "Desayuno de diez minutos que nunca falla.",
+        "minutes": 10,
+        "difficulty": "fácil",
+        "servings": 2,
+        "ingredients": [
+          {
+            "name": "huevo",
+            "quantity": "3",
+            "have": true
+          },
+          {
+            "name": "tomate",
+            "quantity": "1",
+            "have": true
+          },
+          {
+            "name": "queso",
+            "quantity": "50 g",
+            "have": true
+          },
+          {
+            "name": "cebolla",
+            "quantity": "1/4",
+            "have": true
+          },
+          {
+            "name": "mantequilla",
+            "quantity": "1 cda",
+            "have": false
+          }
+        ],
+        "uses": [
+          "huevo",
+          "tomate",
+          "queso",
+          "cebolla"
+        ],
+        "missing": [
+          "mantequilla"
+        ],
+        "steps": [
+          "Pica tomate y cebolla y sofríelos en mantequilla.",
+          "Agrega los huevos batidos y revuelve a fuego bajo.",
+          "Apaga el fuego, añade el queso y sirve."
+        ],
+        "have_count": 4,
+        "total_count": 5,
+        "corrections": [
+          "Ya tienes: huevo",
+          "Faltaba declarar: mantequilla"
+        ]
+      },
+      {
+        "title": "Ensalada tibia de garbanzos y verduras",
+        "description": "Proteína vegetal y mucho color. Sin horno y sin complicaciones.",
+        "minutes": 15,
+        "difficulty": "fácil",
+        "servings": 2,
+        "ingredients": [
+          {
+            "name": "garbanzo",
+            "quantity": "1 lata",
+            "have": false
+          },
+          {
+            "name": "tomate",
+            "quantity": "2",
+            "have": true
+          },
+          {
+            "name": "pepino",
+            "quantity": "1",
+            "have": false
+          },
+          {
+            "name": "cebolla morada",
+            "quantity": "1/2",
+            "have": true
+          },
+          {
+            "name": "limón",
+            "quantity": "1",
+            "have": true
+          },
+          {
+            "name": "espinaca",
+            "quantity": "1 taza",
+            "have": true
+          }
+        ],
+        "uses": [
+          "tomate",
+          "cebolla morada",
+          "limón",
+          "espinaca"
+        ],
+        "missing": [
+          "garbanzo",
+          "pepino"
+        ],
+        "steps": [
+          "Escurre y saltea los garbanzos 3 minutos con sal y pimienta.",
+          "Corta tomate, pepino y cebolla.",
+          "Mezcla todo con la espinaca y aliña con limón y aceite."
+        ],
+        "have_count": 4,
+        "total_count": 6,
+        "corrections": []
+      },
+      {
+        "title": "Arroz salteado con verduras y huevo",
+        "description": "El mejor destino para el arroz del día anterior. Listo en 20 minutos.",
+        "minutes": 20,
+        "difficulty": "fácil",
+        "servings": 2,
+        "ingredients": [
+          {
+            "name": "arroz",
+            "quantity": "2 tazas cocido",
+            "have": false
+          },
+          {
+            "name": "huevo",
+            "quantity": "2",
+            "have": true
+          },
+          {
+            "name": "zanahoria",
+            "quantity": "1",
+            "have": true
+          },
+          {
+            "name": "cebolla",
+            "quantity": "1/2",
+            "have": true
+          },
+          {
+            "name": "pimiento rojo",
+            "quantity": "1/2",
+            "have": true
+          },
+          {
+            "name": "salsa de soya",
+            "quantity": "2 cdas",
+            "have": false
+          }
+        ],
+        "uses": [
+          "huevo",
+          "zanahoria",
+          "cebolla",
+          "pimiento rojo"
+        ],
+        "missing": [
+          "arroz",
+          "salsa de soya"
+        ],
+        "steps": [
+          "Pica las verduras en cubos pequeños.",
+          "Saltea las verduras a fuego alto 4 minutos.",
+          "Empuja todo a un lado, revuelve los huevos y mezcla.",
+          "Agrega el arroz y la salsa de soya; saltea 3 minutos más."
+        ],
+        "have_count": 4,
+        "total_count": 6,
+        "corrections": []
+      }
+    ],
+    "shopping_list": [
+      {
+        "name": "arroz",
+        "recipes": [
+          "Arroz salteado con verduras y huevo"
+        ]
+      },
+      {
+        "name": "garbanzo",
+        "recipes": [
+          "Ensalada tibia de garbanzos y verduras"
+        ]
+      },
+      {
+        "name": "mantequilla",
+        "recipes": [
+          "Huevos revueltos con tomate y queso"
+        ]
+      },
+      {
+        "name": "pepino",
+        "recipes": [
+          "Ensalada tibia de garbanzos y verduras"
+        ]
+      },
+      {
+        "name": "salsa de soya",
+        "recipes": [
+          "Arroz salteado con verduras y huevo"
+        ]
+      }
+    ],
+    "validation": {
+      "generated": 4,
+      "kept": 3,
+      "missing_fixed": 1,
+      "discarded": [
+        {
+          "title": "Pollo al limón con papas al horno",
+          "reason": "Tarda 60 min (máximo 40)"
+        }
+      ]
+    },
+    "metrics": {
+      "model": "qwen2.5:3b",
+      "latency_ms": 18420,
+      "tokens_per_second": 34.7,
+      "prompt_tokens": 420,
+      "completion_tokens": 890,
+      "load_ms": null,
+      "attempts": 1
+    }
+  }
+}

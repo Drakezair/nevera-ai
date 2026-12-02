@@ -1,0 +1,61 @@
+# Local stack. `make dev` uses the host Ollama, `make dev-mock` runs without it.
+name: nevera-ai-dev
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: dev
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      LLM_MODE: ${LLM_MODE:-ollama}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      VISION_MODEL: ${VISION_MODEL:-qwen3-vl:4b-instruct}
+      TEXT_MODEL: ${TEXT_MODEL:-qwen2.5:3b}
+      KEEP_ALIVE: ${KEEP_ALIVE:-30m}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      MAX_CONCURRENT: ${MAX_CONCURRENT:-1}
+      MAX_QUEUE: ${MAX_QUEUE:-3}
+      RATE_LIMIT_PER_HOUR: ${RATE_LIMIT_PER_HOUR:-200}
+      TRUSTED_PROXY_HOPS: "0"
+      MOCK_LATENCY_MS: ${MOCK_LATENCY_MS:-1200}
+      REDIS_URL: redis://redis:6379/0
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
+      - ./backend/pyproject.toml:/app/pyproject.toml:ro
+      - ./evals:/app/evals
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_REPO_URL: ${NEXT_PUBLIC_REPO_URL:-https://github.com/tu-usuario/nevera-ai}
+      WATCHPACK_POLLING: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - api

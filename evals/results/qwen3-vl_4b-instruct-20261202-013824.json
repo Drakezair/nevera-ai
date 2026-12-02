@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-02T01:38:24+00:00",
+  "mode": "ollama",
+  "vision_model": "qwen3-vl:4b-instruct",
+  "text_model": "qwen2.5:3b",
+  "image_max_side": 768,
+  "synthetic": true,
+  "vision": {
+    "dataset": "evals/dataset/synthetic",
+    "images": 6,
+    "errors": 0,
+    "precision": 0.889,
+    "recall": 0.828,
+    "f1": 0.857,
+    "macro_f1": 0.851,
+    "latency_ms": {
+      "p50": 13372.0,
+      "p95": 16217.2
+    },
+    "tokens_per_second": 20.6,
+    "per_image": [
+      {
+        "image": "sintetica-01.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 16288,
+        "predicted": [
+          "tomate",
+          "huevo",
+          "queso",
+          "leche"
+        ],
+        "expected": [
+          "huevo",
+          "leche",
+          "tomate",
+          "queso"
+        ],
+        "false_positives": [],
+        "false_negatives": []
+      },
+      {
+        "image": "sintetica-02.jpg",
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.667,
+        "latency_ms": 11731,
+        "predicted": [
+          "yogur",
+          "mantequilla",
+          "huevo",
+          "zanahoria"
+        ],
+        "expected": [
+          "limón",
+          "zanahoria",
+          "yogur",
+          "lechuga",
+          "mantequilla"
+        ],
+        "false_positives": [
+          "huevo"
+        ],
+        "false_negatives": [
+          "limón",
+          "lechuga"
+        ]
+      },
+      {
+        "image": "sintetica-03.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 14554,
+        "predicted": [
+          "zanahoria",
+          "manzana",
+          "queso",
+          "leche",
+          "huevo",
+          "tomate"
+        ],
+        "expected": [
+          "manzana",
+          "leche",
+          "huevo",
+          "zanahoria",
+          "queso",
+          "tomate"
+        ],
+        "false_positives": [],
+        "false_negatives": []
+      },
+      {
+        "image": "sintetica-04.jpg",
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667,
+        "latency_ms": 10401,
+        "predicted": [
+          "tomate",
+          "huevo",
+          "lechuga"
+        ],
+        "expected": [
+          "lechuga",
+          "tomate",
+          "limón"
+        ],
+        "false_positives": [
+          "huevo"
+        ],
+        "false_negatives": [
+          "limón"
+        ]
+      },
+      {
+        "image": "sintetica-05.jpg",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "latency_ms": 12190,
+        "predicted": [
+          "manzana",
+          "huevo",
+          "yogur",
+          "mantequilla"
+        ],
+        "expected": [
+          "yogur",
+          "manzana",
+          "mantequilla",
+          "huevo"
+        ],
+        "false_positives": [],
+        "false_negatives": []
+      },
+      {
+        "image": "sintetica-06.jpg",
+        "precision": 0.833,
+        "recall": 0.714,
+        "f1": 0.769,
+        "latency_ms": 16003,
+        "predicted": [
+          "zanahoria",
+          "huevo",
+          "leche",
+          "tomate",
+          "queso",
+          "cebolla"
+        ],
+        "expected": [
+          "queso",
+          "leche",
+          "zanahoria",
+          "limón",
+          "lechuga",
+          "tomate",
+          "huevo"
+        ],
+        "false_positives": [
+          "cebolla"
+        ],
+        "false_negatives": [
+          "limón",
+          "lechuga"
+        ]
+      }
+    ]
+  },
+  "recipes": {
+    "cases": 6,
+    "recipes_generated": 18,
+    "recipes_kept": 15,
+    "missing_consistent_pct": {
+      "before": 0.0,
+      "after": 100.0
+    },
+    "respects_prefs_pct": {
+      "before": 100.0,
+      "after": 100.0
+    },
+    "latency_ms": {
+      "p50": 28391.5,
+      "p95": 36047.9
+    },
+    "tokens_per_second": 35.7,
+    "per_case": [
+      {
+        "id": "basico",
+        "generated": 3,
+        "kept": 3,
+        "raw_missing_consistent": 0,
+        "raw_respects_prefs": 3,
+        "discarded": []
+      },
+      {
+        "id": "vegetariano-rapido",
+        "generated": 3,
+        "kept": 3,
+        "raw_missing_consistent": 0,
+        "raw_respects_prefs": 3,
+        "discarded": []
+      },
+      {
+        "id": "vegano",
+        "generated": 3,
+        "kept": 3,
+        "raw_missing_consistent": 0,
+        "raw_respects_prefs": 3,
+        "discarded": []
+      },
+      {
+        "id": "sin-gluten-con-pollo",
+        "generated": 3,
+        "kept": 0,
+        "raw_missing_consistent": 0,
+        "raw_respects_prefs": 3,
+        "discarded": [
+          {
+            "title": "Pollo al Limón con Zanahoria y Ajo",
+            "reason": "Contiene pasta: no es sin gluten"
+          },
+          {
+            "title": "Pollo al Limón con Papas y Ajo",
+            "reason": "Contiene pasta: no es sin gluten"
+          },
+          {
+            "title": "Pollo al Limón con Zanahoria y Ajo",
+            "reason": "Receta duplicada"
+          }
+        ]
+      },
+      {
+        "id": "sin-lactosa",
+        "generated": 3,
+        "kept": 3,
+        "raw_missing_consistent": 0,
+        "raw_respects_prefs": 3,
+        "discarded": []
+      },
+      {
+        "id": "despensa-corta",
+        "generated": 3,
+        "kept": 3,
+        "raw_missing_consistent": 0,
+        "raw_respects_prefs": 3,
+        "discarded": []
+      }
+    ]
+  }
+}

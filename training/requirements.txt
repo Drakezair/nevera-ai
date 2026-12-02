@@ -1,0 +1,14 @@
+# Training environment (separate from the backend).
+torch>=2.15
+torchvision
+transformers>=5.25
+peft>=0.22
+accelerate
+pillow
+pydantic>=2
+# GGUF conversion
+gguf
+numpy
+sentencepiece
+protobuf
+safetensors

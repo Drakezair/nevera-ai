@@ -1,0 +1,39 @@
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next
+node_modules/
+.next/
+out/
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# Evals: tus fotos no se suben (privacidad). Los labels sí.
+evals/dataset/photos/*
+!evals/dataset/photos/labels.json
+!evals/dataset/photos/.gitkeep
+
+# SO / editores
+.DS_Store
+.idea/
+.vscode/
+
+# Datasets descargados y artefactos de entrenamiento (se regeneran con make data / make train)
+evals/dataset/openimages/
+training/data/
+training/runs/
+training/.venv/
