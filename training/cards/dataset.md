@@ -4,17 +4,20 @@ Real food photos labeled with the ingredients a cook would see, built to evaluat
 and fine-tune the vision model behind [Nevera AI](https://neveraai.ownlab.cloud)
 (photo of your fridge → ingredients → recipes). Ingredient names are Spanish.
 
-Code: <https://github.com/Drakezair/nevera-ai>
+Code: <https://github.com/Drakezair/nevera-ai> ·
+Notebook: [Open in Colab](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/colab.ipynb) ·
+Model: [luisandrademe/nevera-vision-4b-lora](https://huggingface.co/luisandrademe/nevera-vision-4b-lora)
 
 ## Configs
 
 | Config | Split | Rows | Use |
 |---|---|---:|---|
+| `pool` | `train` | {{pool}} | Raw photos with verified labels, source of `sft` |
 | `sft` | `train` | {{train}} | LoRA fine-tuning |
 | `sft` | `validation` | {{validation}} | Early stopping |
 | `eval` | `test` | {{test}} | Benchmark, never used for training |
 
-`sft` comes from the Open Images V7 **test** split and `eval` from the
+`pool` and `sft` come from the Open Images V7 **test** split and `eval` from the
 **validation** split, so no image is shared between training and evaluation.
 
 ```python
@@ -26,27 +29,29 @@ test = load_dataset("luisandrademe/nevera-ingredients", "eval", split="test")
 
 ## Fields
 
-**`sft`**
-
-- `image`: photo resized to 768 px on the long side (the production input size).
-- `target`: the training answer, compact JSON `{"ingredients": [{"name", "quantity", "confidence"}]}`.
-- `teacher`: the base model's raw answer before correction.
-- `expected`: vocabulary classes verified present by Open Images annotators.
-
-**`eval`**
+**`pool`** and **`eval`**
 
 - `image`: photo resized to 1024 px on the long side.
 - `expected`: vocabulary classes verified present; alternatives annotators confuse are
   joined with `|` (for example `naranja|pomelo`).
 - `ignore`: vocabulary classes never verified for that image; not scored.
 
-Both configs carry attribution columns: `title`, `author`, `author_url`, `source_url`, `license`.
+**`sft`**
+
+- `image`: the 768 px JPEG the model sees in production.
+- `target`: the training answer, compact JSON `{"ingredients": [{"name", "quantity", "confidence"}]}`.
+- `teacher`: the base model's answer before correction.
+- `expected`: vocabulary classes verified present.
+
+Every config carries attribution columns: `title`, `author`, `author_url`, `source_url`, `license`.
 
 ## How the training targets were built
 
-Self-distillation with label correction. The base model ({{teacher}}) labeled each
-photo through the production pipeline (same prompt, same JSON schema, same image
-size), and its answer was corrected only where Open Images has human-verified labels:
+Self-distillation with label correction, run in the Colab notebook. The base model
+({{teacher}}) labeled each selected `pool` photo with the production prompt, image
+size and post-processing (name normalization, deduplication), using greedy decoding
+with `repetition_penalty` 1.1 as in production. Its answer was then corrected only
+where Open Images has human-verified labels:
 
 | Teacher item | Open Images | Action |
 |---|---|---|
@@ -58,9 +63,9 @@ size), and its answer was corrected only where Open Images has human-verified la
 
 Training only on the 34-class labels would teach the model to stop naming everything
 else; correcting its own answers keeps its vocabulary and style while fixing
-verifiable mistakes.
+verifiable mistakes. The raw teacher answers are in `teacher/`.
 
-Correction counts:
+Correction counts (`sft_stats.json`; `invalid` answers were not valid JSON and were skipped):
 
 ```json
 {{stats}}

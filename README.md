@@ -144,14 +144,17 @@ but misses about a third of the verified ingredients.
 · Adapter: [luisandrademe/nevera-vision-4b-lora](https://huggingface.co/luisandrademe/nevera-vision-4b-lora)
 · GGUF: [luisandrademe/nevera-vision-4b-GGUF](https://huggingface.co/luisandrademe/nevera-vision-4b-GGUF)
 
-| Step | Where | Command |
+| Step | Where | How |
 |---|---|---|
-| 1. Download a CC BY subset of Open Images: eval set (validation split) and training pool (test split) | Mac | `make data` |
-| 2. Build training targets by corrected self-distillation (below) | Mac, Ollama | `make sft` |
-| 3. Publish the dataset | Mac | `make hf-dataset` |
-| 4. Train LoRA (r=16, language model only, loss on the answer tokens) | Colab T4 | [`training/colab.ipynb`](training/colab.ipynb) |
-| 5. Merge, convert to GGUF (Q4_K_M text + f16 vision projector), create in Ollama | Mac | `make adapter-pull export` |
-| 6. Evaluate on the same 85 photos and publish the GGUF | Mac | `make eval-ft hf-gguf` |
+| 1. Download a CC BY subset of Open Images: eval set (validation split) and training pool (test split), publish both | Any machine | `make data hf-dataset` |
+| 2. Teacher pass: the base model labels 700 pool photos; answers are corrected with verified labels (below) | Colab T4 | [`training/colab.ipynb`](training/colab.ipynb) |
+| 3. LoRA training (r=16, language model only, loss on the answer tokens) | Colab T4 | same notebook |
+| 4. Merge, convert to GGUF (Q4_K_M text + f16 vision projector), publish | Colab | same notebook |
+| 5. Pull the GGUF into Ollama and score it on the same 85 photos | Mac | `make pull-model eval-ft hf-cards` |
+
+Each Colab stage saves to the Hub (teacher answers every 50 photos, then the `sft`
+config, the adapter, the GGUF), so a dropped session resumes where it stopped. The
+Mac that serves the app only spends GPU time on the final eval.
 
 **Training targets.** The base model labels each training photo through the
 production pipeline, and its answer is corrected only where Open Images has
@@ -160,11 +163,12 @@ are added, and everything it cannot be checked on (classes outside the 34-class
 vocabulary or never verified for that photo) is kept. Training on the 34-class
 labels alone would teach the model to stop naming everything else.
 
-**Why this split of work.** The targets must come from the exact production
-setup (same Ollama build, quantization, prompt and sampling), so step 2 runs on the
-Mac. Training needs a CUDA GPU, so it runs on Colab. Ollama on macOS cannot load a
-Qwen3-VL fine-tune from safetensors, so step 5 rebuilds the same two-file GGUF layout
-as the official model.
+**Teacher vs. production.** The teacher runs the full-precision model with
+transformers, while the app serves a 4-bit GGUF through Ollama, with the same prompt,
+image size, post-processing and repetition penalty. Ollama on macOS cannot load a
+Qwen3-VL fine-tune from safetensors, so step 4 rebuilds the same two-file GGUF
+layout as the official model, and the eval in step 5 measures the model exactly as
+it is served.
 
 ## Local quickstart
 

@@ -171,6 +171,10 @@ def main() -> None:
 
     fp16 = dtype == torch.float16
     scaler = torch.amp.GradScaler("cuda") if fp16 else None
+    if fp16:
+        # GradScaler cannot unscale fp16 gradients; keep LoRA weights in fp32.
+        for p in params:
+            p.data = p.data.float()
 
     def autocast() -> Any:
         return torch.autocast("cuda", dtype=torch.float16) if fp16 else nullcontext()

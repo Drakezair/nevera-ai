@@ -6,7 +6,7 @@ PY := backend/.venv/bin/python
 
 .DEFAULT_GOAL := help
 .PHONY: help dev dev-mock down logs ps test lint typecheck e2e screenshots eval eval-mock doctor models setup-mac venv prod-build prod-up \
-	train-venv data eval-real sft train export eval-ft snapshot hf-dataset adapter-pull hf-gguf
+	train-venv data eval-real sft train export eval-ft snapshot hf-dataset adapter-pull hf-gguf pull-model hf-cards
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -89,6 +89,13 @@ adapter-pull: ## Download the adapter trained on Colab
 
 export: ## Merge LoRA, convert to GGUF Q4_K_M and create $(FT_NAME) in Ollama
 	training/export_ollama.sh $(BASE_HF) $(ADAPTER) $(FT_NAME)
+
+pull-model: ## Download the GGUF built on Colab and create $(FT_NAME) in Ollama
+	training/.venv/bin/hf download $(HF_GGUF) --local-dir training/runs/hub-gguf
+	cd training/runs/hub-gguf && ollama create $(FT_NAME) -f Modelfile
+
+hf-cards: ## Refresh the model cards with the latest eval results
+	$(TPY) training/publish_hf.py cards --user $(HF_USER)
 
 hf-gguf: ## Publish the exported GGUF and Modelfile to the Hub
 	$(TPY) training/publish_hf.py gguf --repo $(HF_GGUF) --export training/runs/export/$(subst :,_,$(FT_NAME))
