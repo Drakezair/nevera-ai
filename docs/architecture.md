@@ -10,7 +10,7 @@ flowchart LR
         API <--> RD[("Redis<br/>rate limit")]
     end
     subgraph Mac["Apple Silicon Mac"]
-        OL["Ollama :11434<br/>qwen3-vl:4b-instruct<br/>qwen2.5:3b"]
+        OL["Ollama :11434<br/>nevera-vision:4b<br/>qwen2.5:3b"]
     end
     U(("Browser")) -->|loads the app| FE
     U -->|"fetch over HTTPS + CORS<br/>(no serverless proxy)"| TR

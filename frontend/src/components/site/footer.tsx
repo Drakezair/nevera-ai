@@ -33,6 +33,7 @@ export function Footer() {
           <span className="eyebrow mb-1">{f.project}</span>
           <Link className="text-ink-soft hover:text-ink" href={href("/bajo-el-capo")}>{f.underTheHood}</Link>
           <Link className="text-ink-soft hover:text-ink" href={href("/evals")}>{f.evals}</Link>
+          <Link className="text-ink-soft hover:text-ink" href={href("/fine-tuning")}>{t.nav.finetune}</Link>
           <a className="inline-flex items-center gap-1.5 text-ink-soft hover:text-ink" href={SITE.repo} target="_blank" rel="noreferrer">
             <GithubIcon className="size-4" /> {f.code}
           </a>

@@ -71,6 +71,9 @@ data: ## Download the CC BY Open Images subset
 snapshot: ## Refresh the /evals fallback copy from evals/results
 	@$(PY) evals/snapshot.py
 
+compare: ## Rebuild the before/after fine-tuning page data and photos
+	$(PY) evals/compare.py
+
 eval-real: ## Vision evals on real Open Images photos (MODEL=...)
 	$(PY) evals/run_eval.py --dataset evals/dataset/openimages --skip-recipes $(if $(MODEL),--model $(MODEL),)
 

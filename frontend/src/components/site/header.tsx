@@ -16,6 +16,7 @@ export function Header() {
     { href: href("/app"), label: t.nav.try },
     { href: href("/bajo-el-capo"), label: t.nav.underTheHood },
     { href: href("/evals"), label: t.nav.evals },
+    { href: href("/fine-tuning"), label: t.nav.finetune },
   ];
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70">

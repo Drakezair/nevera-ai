@@ -105,7 +105,7 @@ The browser never talks to the Mac. Details in [`docs/architecture.md`](docs/arc
 
 | Role | Default | Why |
 |---|---|---|
-| Vision | `qwen3-vl:4b-instruct` (3.3 GB) | `qwen2.5vl:3b` exists but does not load on **Ollama 0.40.x** (`unknown model architecture: 'qwen25vl'`). `qwen3-vl:4b-instruct` is its successor with similar RAM. |
+| Vision | `nevera-vision:4b` (3.3 GB) in production; `qwen3-vl:4b-instruct` by default | The fine-tune of `qwen3-vl:4b-instruct` described below (`make pull-model`). `qwen2.5vl:3b` exists but does not load on **Ollama 0.40.x** (`unknown model architecture: 'qwen25vl'`). |
 | Vision (low RAM) | `qwen3-vl:2b-instruct` (1.9 GB) | 2× faster, lower F1, more repetition loops (see evals). |
 | Text | `qwen2.5:3b` (1.9 GB) | Follows the schema reliably. |
 
@@ -140,6 +140,7 @@ precision. Out-of-vocabulary predictions (0.8–1.8 per photo) are not scored.
 
 LoRA fine-tuning of the vision model, aimed at recall: the base model is precise
 but misses about a third of the verified ingredients.
+Photo-by-photo before/after: [neveraai.ownlab.cloud/es/fine-tuning](https://neveraai.ownlab.cloud/es/fine-tuning).
 
 [![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/Drakezair/nevera-ai/blob/main/training/finetune.ipynb)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Drakezair/nevera-ai/blob/main/training/finetune.ipynb)

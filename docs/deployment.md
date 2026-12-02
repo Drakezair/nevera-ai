@@ -38,7 +38,7 @@ more fragile with Traefik, so it is not the default.
    ```env
    LLM_MODE=ollama
    OLLAMA_URL=http://100.x.y.z:11434
-   VISION_MODEL=qwen3-vl:4b-instruct
+   VISION_MODEL=nevera-vision:4b   # or qwen3-vl:4b-instruct; run `make pull-model` on the Mac first
    TEXT_MODEL=qwen2.5:3b
    ALLOWED_ORIGINS=https://neveraai.example.com
    RATE_LIMIT_PER_HOUR=20

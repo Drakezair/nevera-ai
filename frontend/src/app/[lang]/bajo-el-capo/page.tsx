@@ -16,7 +16,7 @@ const ICONS = [Braces, ShieldCheck, Layers, Play, Waypoints, Gauge];
 
 const snippet = (prompt: string) => `POST /api/chat
 {
-  "model": "qwen3-vl:4b-instruct",
+  "model": "nevera-vision:4b",
   "stream": false,
   "keep_alive": "30m",
   "options": { "temperature": 0.1 },
